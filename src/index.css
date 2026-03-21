@@ -15,14 +15,13 @@
   --color-accent-tertiary: var(--accent-tertiary);
   --color-accent-danger: var(--accent-danger);
   
-  --radius-brutal: 16px; 
+  --radius-brutal: 18px; 
   --border-width-3: 3px;
+  --border-3: 3px;
+  --shadow-brutal: 4px 4px 0px 0px var(--color-shadow);
 }
 
 @layer components{
-  .shadow-brutal {
-    box-shadow: 4px 4px 0px 0px var(--color-shadow);
-  }
   .card-brutal {
     @apply border-3 rounded-brutal p-4 shadow-brutal transition-all duration-200;
     border-color: var(--color-border);

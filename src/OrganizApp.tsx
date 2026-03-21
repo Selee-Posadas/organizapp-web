@@ -1,5 +1,11 @@
+import { RouterProvider } from "react-router"
+import { Toaster } from "sonner"
+import { appRouter } from "./app.router"
+
 export const OrganizApp = () => {
   return (
-    <div>OrganizApp</div>
+    <div><Toaster />
+    <RouterProvider router={appRouter} />
+    </div>
   )
 }
