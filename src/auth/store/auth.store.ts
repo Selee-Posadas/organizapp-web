@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { checkAction } from "../actions/check-auth.action";
+import { checkAuthAction } from "../actions/check-auth.action";
 import { loginAction } from "../actions/login.action";
 import { registerAction } from "../actions/register.action";
 import type { User } from "@/interfaces/user.interface";
@@ -25,7 +25,7 @@ export const useAuthStore = create<AuthState>()(
     (set, get) => ({
       user: null,
       token: null,
-      status: "not-authenticated",
+      status: "checking",
 
       login: async (email, password) => {
         try {
@@ -52,7 +52,7 @@ export const useAuthStore = create<AuthState>()(
 
       checkStatus: async () => {
         try {
-          const data = await checkAction();
+          const data = await checkAuthAction();
           if (!data) throw new Error("No session");
 
           set({

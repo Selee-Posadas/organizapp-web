@@ -1,3 +1,4 @@
+import { useAuthStore } from "@/auth/store/auth.store";
 import axios from "axios";
 
 export const organizApi = axios.create({
@@ -9,7 +10,8 @@ export const organizApi = axios.create({
 
 organizApi.interceptors.request.use(
   async (config) => {
-    const storage = localStorage.getItem('auth-storage');
+    const storage = localStorage.getItem("auth-storage");
+
     const token = storage ? JSON.parse(storage).state.token : null;
 
     if (token) {
@@ -30,15 +32,16 @@ organizApi.interceptors.response.use(
 
     if (response) {
       if (response.status === 401) {
-        console.log("Token not found. Redirecting to login...");
+        useAuthStore.getState().logout();
+        return Promise.reject(new Error("Unauthorized: Please log in again"));
       }
 
       if (response.status === 400) {
         const message = response.data.message || "Invalid data";
-        console.error("Validation error:", message);
+        return Promise.reject(new Error(message));
       }
     } else {
-      console.error("Network error: Could not connect to the server");
+      return Promise.reject(new Error("Network error: Could not connect to the server"));
     }
 
     return Promise.reject(error);
