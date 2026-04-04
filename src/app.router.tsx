@@ -14,11 +14,11 @@ import { ContactsPage } from "./university/pages/contacts/ContactsPage";
 import { SchedulesPage } from "./university/pages/schedule/SchedulesPage";
 import { ResourcesPage } from "./university/pages/resources/ResourcesPage";
 import { CareerDetailPage } from "./university/pages/careers/CareerDetailPage";
-import { SubjectDetailPage } from "./university/pages/subjects/SubjectDetailPage";
 import { ScheduleDetailPage } from "./university/pages/schedule/ScheduleDetailPage";
 import { EvaluationDetailPage } from "./university/pages/evaluations/EvaluationDetailPage";
 import { ResourceDetailPage } from "./university/pages/resources/ResourceDetailPage";
 import { ContactDetailPage } from "./university/pages/contacts/ContactDetailPage";
+import { CareerPlanPage } from "./university/pages/careers/CareerPlanPage";
 
 // const AuthLayout = lazy(() => import("./auth/layouts/AuthLayout"));
 
@@ -50,6 +50,10 @@ export const appRouter = createBrowserRouter([
                 path: ":careerId",
                 element: <CareerDetailPage />,
               },
+              {
+                path: ":careerId/plan",
+                element: <CareerPlanPage />,
+              },
             ],
           },
           {
@@ -58,10 +62,6 @@ export const appRouter = createBrowserRouter([
               {
                 index: true,
                 element: <SubjectsPage />,
-              },
-              {
-                path: ":subjectId",
-                element: <SubjectDetailPage />,
               },
             ],
           },

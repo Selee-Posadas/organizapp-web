@@ -17,6 +17,7 @@ export class Enrollment {
 
   public subjectName?: string; 
   public careerName?: string;
+  public prerequisites: { id: string; name: string }[] = []
 
   constructor(
     id: string,
@@ -28,7 +29,8 @@ export class Enrollment {
     createdAt?: Date,
 
     subjectName?: string,
-    careerName?: string
+    careerName?: string,
+    prerequisites: { id: string; name: string }[] = []
   ) {
 
     this.id = id;
@@ -41,6 +43,8 @@ export class Enrollment {
     
     this.subjectName = subjectName;
     this.careerName = careerName;
+
+    this.prerequisites = prerequisites;
 
     this.validateGrade();
   }

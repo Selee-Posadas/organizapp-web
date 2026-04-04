@@ -19,12 +19,14 @@ export const useEnrollment = (id: string) => {
     mutationFn: createUpdateEnrollmentAction,
     onSuccess: (enrollment: Enrollment) => {
       queryClient.invalidateQueries({ queryKey: ['enrollments'] });
+      queryClient.invalidateQueries({ queryKey: ['subjects'] });
       queryClient.invalidateQueries({ queryKey: ['enrollment', { id: enrollment.id }] });
       queryClient.setQueryData(['enrollment', { id: enrollment.id }], enrollment);
     },
   });
 
   return {
+    
     enrollmentQuery,
     enrollmentMutation,
     

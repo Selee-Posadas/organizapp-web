@@ -1,5 +1,12 @@
 export type StudyType = 'CAREER' | 'COURSE' | 'WORKSHOP' | 'OTHER';
 
+export const StudyTypeLabels: Record<StudyType, string> = {
+  CAREER:   'Carrera',
+  COURSE:   'Curso',
+  WORKSHOP: 'Taller',
+  OTHER:    'Otro'
+};
+
 export class Career {
   public id: string;
   public name: string;

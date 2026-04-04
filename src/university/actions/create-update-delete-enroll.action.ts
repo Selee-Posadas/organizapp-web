@@ -8,20 +8,29 @@ import { toast } from "sonner";
 export const createUpdateEnrollmentAction = async (
   enrollmentLike: Partial<Enrollment>
 ): Promise<Enrollment> => {
-  const { id,  subjectId, ...rest } = enrollmentLike;
+  const { id,  ...data } = enrollmentLike;
   const isCreating = id === 'new';
 
   try {
-    const { data } = await organizApi<EnrollmentResponse>({
-      url: isCreating ? '/university/enroll' : `/university/enroll/${id}`,
-      method: isCreating ? 'POST' : 'PATCH',
-      data: isCreating 
-        ? { subjectId, academicYear: rest.academicYear }
-        : { ...rest }
-    });
-    toast.success("Inscripción guardada correctamente");
+    // const { data } = await organizApi<EnrollmentResponse>({
+    //   url: isCreating ? '/university/enroll' : `/university/enroll/${id}`,
+    //   method: isCreating ? 'POST' : 'PATCH',
+    //   data: isCreating 
+    //     ? { subjectId, academicYear: rest.academicYear }
+    //     : { ...rest }
+    // });
+    if (id && id !== 'new') {
+      const { data: response } = await organizApi.patch<EnrollmentResponse>(`/university/enroll/${id}`, data);
+      toast.success("Inscripción guardada correctamente");
+      return EnrollmentAdapter.toDomain(response);
+    }
 
-    return EnrollmentAdapter.toDomain(data);
+    const { data: response } = await organizApi.post<EnrollmentResponse>('/university/enroll', data);
+    toast.success("Inscripción guardada correctamente");
+    return EnrollmentAdapter.toDomain(response);
+    
+
+    
 
 
 

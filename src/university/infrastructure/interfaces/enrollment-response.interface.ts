@@ -5,4 +5,5 @@ export interface EnrollmentResponse {
     finalGrade:   null | null;
     subjectName:  string;
     careerName:   string;
+    prerequisites: { id: string; name: string }[];
 }

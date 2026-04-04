@@ -13,7 +13,8 @@ export class EnrollmentAdapter {
       resp.finalGrade,
       new Date(),
       resp.subjectName,
-      resp.careerName
+      resp.careerName,
+      resp.prerequisites
     );
   }
 }
