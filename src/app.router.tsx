@@ -1,119 +1,207 @@
-// import { lazy } from "react";
+import { lazy, Suspense, type JSX } from "react";
 import { createBrowserRouter, Navigate } from "react-router";
-import { HomeLayout } from "./home/layouts/HomeLayout";
-import { HomePage } from "./home/pages/HomePage";
-import { AuthLayout } from './auth/layouts/AuthLayout';
-import { LoginPage } from "./auth/pages/login/LoginPage";
-import { RegisterPage } from "./auth/pages/register/RegisterPage";
-import { UniversityLayout } from "./university/layouts/UniversityLayout";
-import { HomeUniPage } from "./university/pages/home/HomeUniPage";
-import { SubjectsPage } from "./university/pages/subjects/SubjectsPage";
-import { CareersPage } from "./university/pages/careers/CareersPage";
-import { EvaluationsPage } from "./university/pages/evaluations/EvaluationsPage";
-import { ContactsPage } from "./university/pages/contacts/ContactsPage";
-import { SchedulesPage } from "./university/pages/schedule/SchedulesPage";
-import { ResourcesPage } from "./university/pages/resources/ResourcesPage";
-import { CareerDetailPage } from "./university/pages/careers/CareerDetailPage";
-import { ScheduleDetailPage } from "./university/pages/schedule/ScheduleDetailPage";
-import { EvaluationDetailPage } from "./university/pages/evaluations/EvaluationDetailPage";
-import { ResourceDetailPage } from "./university/pages/resources/ResourceDetailPage";
-import { ContactDetailPage } from "./university/pages/contacts/ContactDetailPage";
-import { CareerPlanPage } from "./university/pages/careers/CareerPlanPage";
+import { AuthenticatedGuard } from "./auth/guards/AuthenticatedGuard";
+import { GuestGuard } from "./auth/guards/GuestGuard";
+import { FullPageLoader } from "./components/custom/FullPageLoader";
 
-// const AuthLayout = lazy(() => import("./auth/layouts/AuthLayout"));
+const HomeLayout = lazy(() =>
+  import("./home/layouts/HomeLayout").then((m) => ({ default: m.HomeLayout })),
+);
+const HomePage = lazy(() =>
+  import("./home/pages/HomePage").then((m) => ({ default: m.HomePage })),
+);
+const AuthLayout = lazy(() =>
+  import("./auth/layouts/AuthLayout").then((m) => ({ default: m.AuthLayout })),
+);
+const LoginPage = lazy(() =>
+  import("./auth/pages/login/LoginPage").then((m) => ({ default: m.LoginPage })),
+);
+const RegisterPage = lazy(() =>
+  import("./auth/pages/register/RegisterPage").then((m) => ({ default: m.RegisterPage })),
+);
+const UniversityLayout = lazy(() =>
+  import("./university/layouts/UniversityLayout").then((m) => ({
+    default: m.UniversityLayout,
+  })),
+);
+const HomeUniPage = lazy(() =>
+  import("./university/pages/home/HomeUniPage").then((m) => ({
+    default: m.HomeUniPage,
+  })),
+);
+const SubjectsPage = lazy(() =>
+  import("./university/pages/subjects/SubjectsPage").then((m) => ({
+    default: m.SubjectsPage,
+  })),
+);
+const CareersPage = lazy(() =>
+  import("./university/pages/careers/CareersPage").then((m) => ({
+    default: m.CareersPage,
+  })),
+);
+const CareerDetailPage = lazy(() =>
+  import("./university/pages/careers/CareerDetailPage").then((m) => ({
+    default: m.CareerDetailPage,
+  })),
+);
+const CareerPlanPage = lazy(() =>
+  import("./university/pages/careers/CareerPlanPage").then((m) => ({
+    default: m.CareerPlanPage,
+  })),
+);
+const SchedulesPage = lazy(() =>
+  import("./university/pages/schedule/SchedulesPage").then((m) => ({
+    default: m.SchedulesPage,
+  })),
+);
+const ScheduleDetailPage = lazy(() =>
+  import("./university/pages/schedule/ScheduleDetailPage").then((m) => ({
+    default: m.ScheduleDetailPage,
+  })),
+);
+const EvaluationsPage = lazy(() =>
+  import("./university/pages/evaluations/EvaluationsPage").then((m) => ({
+    default: m.EvaluationsPage,
+  })),
+);
+const EvaluationDetailPage = lazy(() =>
+  import("./university/pages/evaluations/EvaluationDetailPage").then((m) => ({
+    default: m.EvaluationDetailPage,
+  })),
+);
+const ContactsPage = lazy(() =>
+  import("./university/pages/contacts/ContactsPage").then((m) => ({
+    default: m.ContactsPage,
+  })),
+);
+const ContactDetailPage = lazy(() =>
+  import("./university/pages/contacts/ContactDetailPage").then((m) => ({
+    default: m.ContactDetailPage,
+  })),
+);
+const ResourcesPage = lazy(() =>
+  import("./university/pages/resources/ResourcesPage").then((m) => ({
+    default: m.ResourcesPage,
+  })),
+);
+const ResourceDetailPage = lazy(() =>
+  import("./university/pages/resources/ResourceDetailPage").then((m) => ({
+    default: m.ResourceDetailPage,
+  })),
+);
+
+const withSuspense = (Component: JSX.Element) => (
+  <Suspense fallback={<FullPageLoader />}>{Component}</Suspense>
+);
 
 export const appRouter = createBrowserRouter([
+  // Alias routes for convenience
   {
-    path: "/",
-    element: <HomeLayout />,
+    path: "/login",
+    element: <Navigate to="/auth/login" replace />,
+  },
+  {
+    path: "/register",
+    element: <Navigate to="/auth/register" replace />,
+  },
+
+  // Private routes (protected by AuthenticatedGuard)
+  {
+    element: <AuthenticatedGuard />,
     children: [
       {
-        index: true,
-        element: <HomePage />,
-      },
-      {
-        path: "/university",
-        element: <UniversityLayout />,
+        path: "/",
+        element: withSuspense(<HomeLayout />),
         children: [
           {
             index: true,
-            element: <HomeUniPage />,
+            element: withSuspense(<HomePage />),
           },
           {
-            path: "careers",
+            path: "university",
+            element: withSuspense(<UniversityLayout />),
             children: [
               {
                 index: true,
-                element: <CareersPage />,
+                element: withSuspense(<HomeUniPage />),
               },
               {
-                path: ":careerId",
-                element: <CareerDetailPage />,
+                path: "careers",
+                children: [
+                  {
+                    index: true,
+                    element: withSuspense(<CareersPage />),
+                  },
+                  {
+                    path: ":careerId",
+                    element: withSuspense(<CareerDetailPage />),
+                  },
+                  {
+                    path: ":careerId/plan",
+                    element: withSuspense(<CareerPlanPage />),
+                  },
+                ],
               },
               {
-                path: ":careerId/plan",
-                element: <CareerPlanPage />,
-              },
-            ],
-          },
-          {
-            path: "subjects",
-            children: [
-              {
-                index: true,
-                element: <SubjectsPage />,
-              },
-            ],
-          },
-          {
-            path: "schedules",
-            children: [
-              {
-                index: true,
-                element: <SchedulesPage />,
+                path: "subjects",
+                children: [
+                  {
+                    index: true,
+                    element: withSuspense(<SubjectsPage />),
+                  },
+                ],
               },
               {
-                path: ":scheduleId",
-                element: <ScheduleDetailPage />,
-              },
-            ],
-          },
-          {
-            path: "evaluations",
-            children: [
-              {
-                index: true,
-                element: <EvaluationsPage />,
-              },
-              {
-                path: ":evaluationId",
-                element: <EvaluationDetailPage />,
-              },
-            ],
-          },
-          {
-            path: "resources",
-            children: [
-              {
-                index: true,
-                element: <ResourcesPage />,
+                path: "schedules",
+                children: [
+                  {
+                    index: true,
+                    element: withSuspense(<SchedulesPage />),
+                  },
+                  {
+                    path: ":scheduleId",
+                    element: withSuspense(<ScheduleDetailPage />),
+                  },
+                ],
               },
               {
-                path: ":resourceId",
-                element: <ResourceDetailPage />,
+                path: "evaluations",
+                children: [
+                  {
+                    index: true,
+                    element: withSuspense(<EvaluationsPage />),
+                  },
+                  {
+                    path: ":evaluationId",
+                    element: withSuspense(<EvaluationDetailPage />),
+                  },
+                ],
               },
-            ],
-          },
-          {
-            path: "contacts",
-            children: [
               {
-                index: true,
-                element: <ContactsPage />,
+                path: "resources",
+                children: [
+                  {
+                    index: true,
+                    element: withSuspense(<ResourcesPage />),
+                  },
+                  {
+                    path: ":resourceId",
+                    element: withSuspense(<ResourceDetailPage />),
+                  },
+                ],
               },
               {
-                path: ":contactId",
-                element: <ContactDetailPage />,
+                path: "contacts",
+                children: [
+                  {
+                    index: true,
+                    element: withSuspense(<ContactsPage />),
+                  },
+                  {
+                    path: ":contactId",
+                    element: withSuspense(<ContactDetailPage />),
+                  },
+                ],
               },
             ],
           },
@@ -121,26 +209,35 @@ export const appRouter = createBrowserRouter([
       },
     ],
   },
+
+  // Guest auth routes (protected by GuestGuard)
   {
-    path: "/auth",
-    element:  <AuthLayout />,
+    element: <GuestGuard />,
     children: [
       {
-        index: true,
-        element: <Navigate to="/auth/login" />,
-      },
-      {
-        path: "login",
-        element: <LoginPage />,
-      },
-      {
-        path: "register",
-        element: <RegisterPage />,
+        path: "/auth",
+        element: withSuspense(<AuthLayout />),
+        children: [
+          {
+            index: true,
+            element: <Navigate to="/auth/login" replace />,
+          },
+          {
+            path: "login",
+            element: withSuspense(<LoginPage />),
+          },
+          {
+            path: "register",
+            element: withSuspense(<RegisterPage />),
+          },
+        ],
       },
     ],
   },
+
+  // Fallback route
   {
     path: "*",
-    element: <Navigate to="/" />,
+    element: <Navigate to="/" replace />,
   },
 ]);

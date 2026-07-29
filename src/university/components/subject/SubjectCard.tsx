@@ -9,8 +9,6 @@ interface Props {
 }
 
 export const SubjectCard = ({ enrollment, className, onClick }: Props) => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const isApproved = enrollment.isApproved();
 
   const statusConfig: Record<string, { bg: string, text: string, ribbon: string }> = {
     APPROVED: { bg: 'bg-white', text: 'text-black', ribbon: 'bg-[var(--accent-mint)]' },

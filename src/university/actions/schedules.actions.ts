@@ -5,12 +5,13 @@ import { toast } from "sonner";
 
 export const getTodaySchedulesAction = async () => {
   try {
-    const { data } = await organizApi.get<ScheduleDetailsResponse[]>('/university/schedule/today');
+    const { data } = await organizApi.get<ScheduleDetailsResponse[]>("/university/schedule", {
+      params: { isToday: "true" },
+    });
     return data.map(ScheduleAdapter.toDomain);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
-    toast.error('No se pudo conectar');
+    toast.error("No se pudo conectar");
     return [];
   }
 };
-

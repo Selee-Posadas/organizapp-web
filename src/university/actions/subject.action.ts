@@ -8,7 +8,10 @@ export const getSubjectsByCareerAction = async (
 ): Promise<Subject[]> => {
   try {
     const { data } = await organizApi.get<SubjectResponse[]>(
-      `/university/subject/career/${careerId}`,
+      "/university/subject",
+      {
+        params: { careerId },
+      }
     );
     return data.map(SubjectAdapter.toDomain);
   } catch (error) {
@@ -26,15 +29,32 @@ export const createUpdateSubjectAction = async (
     let savedSubject: Subject;
 
     if (id) {
+      const payload: Record<string, unknown> = {};
+      if (data.name !== undefined) payload.name = data.name;
+      if (data.yearLevel !== undefined) payload.yearLevel = Number(data.yearLevel);
+      if (data.semester !== undefined) payload.semester = Number(data.semester);
+      if (data.credits !== undefined) payload.credits = Number(data.credits);
+
       const { data: response } = await organizApi.patch<SubjectResponse>(
         `/university/subject/${id}`,
-        data,
+        payload,
       );
       savedSubject = SubjectAdapter.toDomain(response);
     } else {
+      if (!careerId || !data.name) {
+        throw new Error("Faltan datos obligatorios para crear la materia (careerId, name)");
+      }
+      const createPayload = {
+        careerId,
+        name: data.name,
+        yearLevel: Number(data.yearLevel ?? 1),
+        semester: Number(data.semester ?? 0),
+        credits: Number(data.credits ?? 0),
+      };
+
       const { data: response } = await organizApi.post<SubjectResponse>(
         "/university/subject",
-        { ...data, careerId },
+        createPayload,
       );
       savedSubject = SubjectAdapter.toDomain(response);
     }

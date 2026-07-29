@@ -88,9 +88,10 @@ export const RegisterPage = () => {
             <BrutalInput
               label="Contraseña"
               name="password"
-              placeholder="Mínimo 6 caracteres"
+              placeholder="Mínimo 8 caracteres"
               type="password"
               icon={Lock}
+              minLength={8}
               required
             />
 

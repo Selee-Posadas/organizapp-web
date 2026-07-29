@@ -4,7 +4,8 @@ export type EnrollmentStatus =
   | "REGULAR"
   | "APPROVED"
   | "FAILED"
-  | "PROMOTED";
+  | "PROMOTED"
+  | "DROPPED";
 
 export class Enrollment {
   public id: string;

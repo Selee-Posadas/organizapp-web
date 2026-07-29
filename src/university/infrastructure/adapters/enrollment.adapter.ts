@@ -1,4 +1,3 @@
-
 import { Enrollment } from "../../domain/entities/enrollment.entity";
 import type { EnrollmentResponse } from "../interfaces/enrollment-response.interface";
 
@@ -7,14 +6,14 @@ export class EnrollmentAdapter {
     return new Enrollment(
       resp.id,
       "USER_ID_TEMP",
-      "SUBJECT_ID_TEMP",
+      resp.subjectId || "SUBJECT_ID_TEMP",
       resp.status as Enrollment["status"],
-      resp.academicYear,
-      resp.finalGrade,
-      new Date(),
+      resp.academicYear ?? resp.year ?? new Date().getFullYear(),
+      resp.finalGrade ?? null,
+      resp.createdAt ? new Date(resp.createdAt) : new Date(),
       resp.subjectName,
-      resp.careerName,
-      resp.prerequisites
+      resp.careerName || undefined,
+      resp.prerequisites || []
     );
   }
-}
+}

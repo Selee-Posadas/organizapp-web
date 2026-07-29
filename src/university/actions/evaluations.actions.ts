@@ -5,11 +5,11 @@ import { toast } from "sonner";
 
 export const getEvaluationsAction = async () => {
   try {
-    const { data } = await organizApi.get<EvaluationResponse[]>('/university/evaluation/details');
+    const { data } = await organizApi.get<EvaluationResponse[]>("/university/evaluation");
     return data.map(AcademicEvaluationAdapter.toDomain);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
-    toast.error('No se pudo conectar');
+    toast.error("No se pudo conectar");
     return [];
   }
 };
