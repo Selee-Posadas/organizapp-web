@@ -14,26 +14,27 @@ interface EditEnrollmentFormData {
 }
 
 export const EditEnrollmentModal = () => {
-  const { isEditEnrollmentOpen, closeEditEnrollment, editingEnrollmentId } = useUniversityStore();
-  
 
+  const { isEditEnrollmentOpen, closeEditEnrollment, editingEnrollmentId, openDeleteEnrollment } = useUniversityStore();
   const { data: enrollment, isLoading } = useEnrollmentById(editingEnrollmentId || "");
-  
-
   const { saveEnrollment, enrollmentMutation } = useEnrollment(editingEnrollmentId || "");
-
-
   const { register, handleSubmit, reset } = useForm<EditEnrollmentFormData>();
 
 
   useEffect(() => {
     if (enrollment) {
-      reset({ 
-        academicYear: enrollment.academicYear, 
-        status: enrollment.status 
+      reset({
+        academicYear: enrollment.academicYear,
+        status: enrollment.status
       });
     }
   }, [enrollment, reset]);
+
+  const handleDeleteClick = () => {
+    if (!editingEnrollmentId) return;
+    closeEditEnrollment();
+    openDeleteEnrollment(editingEnrollmentId);
+  };
 
   if (!isEditEnrollmentOpen) return null;
 
@@ -65,16 +66,16 @@ export const EditEnrollmentModal = () => {
               </h2>
               <div className="h-2 w-20 bg-(--accent-mint) border-2 border-black" />
             </header>
-            
+
             <div className="space-y-4">
               <div className="space-y-1">
                 <label htmlFor="status-select" className="block font-black uppercase text-[10px]">
                   Estado de la materia
                 </label>
-                <select 
+                <select
                   id="status-select"
                   title="Seleccionar Estado"
-                  {...register("status")} 
+                  {...register("status")}
                   className="w-full border-4 border-black p-3 font-bold bg-white text-black outline-none focus:translate-x-1 focus:translate-y-1 focus:shadow-none transition-all"
                 >
                   <option value="ENROLLED">Inscripto</option>
@@ -88,28 +89,38 @@ export const EditEnrollmentModal = () => {
 
               <div className="space-y-1">
                 <label className="block font-black uppercase text-[10px]">Año de cursada</label>
-                <input 
-                  type="number" 
-                  {...register("academicYear", { valueAsNumber: true, min: 1 })} 
-                  className="w-full border-4 border-black p-3 font-bold text-black" 
+                <input
+                  type="number"
+                  {...register("academicYear", { valueAsNumber: true, min: 1 })}
+                  className="w-full border-4 border-black p-3 font-bold text-black"
                 />
               </div>
             </div>
 
-            <div className="flex gap-4 pt-4">
-              <Button 
-                type="submit" 
-                disabled={enrollmentMutation.isPending}
-                className="flex-1 bg-(--accent-mint) border-4 border-black font-black uppercase text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all"
+            <div className="flex flex-col gap-3 pt-4">
+              <div className="flex gap-4">
+                <Button
+                  type="submit"
+                  disabled={enrollmentMutation.isPending}
+                  className="flex-1 bg-(--accent-mint) border-4 border-black font-black uppercase text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all"
+                >
+                  {enrollmentMutation.isPending ? "Guardando..." : "Guardar"}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={closeEditEnrollment}
+                  className="bg-white border-4 border-black font-black uppercase text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all"
+                >
+                  Cancelar
+                </Button>
+              </div>
+              {/* BOTÓN DE ELIMINAR */}
+              <Button
+                type="button"
+                onClick={handleDeleteClick}
+                className="w-full bg-red-100 hover:bg-red-200 border-4 border-black font-black uppercase text-red-700 text-xs py-2 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all"
               >
-                {enrollmentMutation.isPending ? "Guardando..." : "Guardar"}
-              </Button>
-              <Button 
-                type="button" 
-                onClick={closeEditEnrollment} 
-                className="bg-white border-4 border-black font-black uppercase text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all"
-              >
-                Cancelar
+                🗑️ Dar de baja esta materia
               </Button>
             </div>
           </form>

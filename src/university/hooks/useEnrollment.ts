@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Enrollment } from "../domain/entities/enrollment.entity";
 import { getEnrollmentsAction } from "../actions/get-enrollments.actions";
-import { createUpdateEnrollmentAction } from "../actions/create-update-delete-enroll.action";
+import { createUpdateEnrollmentAction, deleteEnrollmentAction } from "../actions/create-update-delete-enroll.action";
 
 export const useEnrollment = (id: string) => {
   const queryClient = useQueryClient();
@@ -25,11 +25,22 @@ export const useEnrollment = (id: string) => {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: (enrollmentId: string) => deleteEnrollmentAction(enrollmentId),
+    onSuccess: (_, deletedId) => {
+      queryClient.invalidateQueries({ queryKey: ['subjects'] });
+      queryClient.removeQueries({ queryKey: ['enrollment', { id: deletedId }] });
+      queryClient.removeQueries({queryKey: ['enrollment', deletedId]});
+    },
+  });
+
   return {
     
     enrollmentQuery,
     enrollmentMutation,
+    deleteMutation,
     
     saveEnrollment: enrollmentMutation.mutateAsync,
+    deleteEnrollment: deleteMutation.mutateAsync,
   };
 };

@@ -9,6 +9,7 @@ import { YearTabs } from "@/university/components/subject/YearTabs";
 import { SubjectCard } from "@/university/components/subject/SubjectCard";
 import { NewEnrollmentModal } from "./NewEnrollmentModal";
 import { EditEnrollmentModal } from "./EditEnrollmentModal";
+import { DeleteEnrollmentModal } from "./DeleteEnrollmentModal";
 
 export const SubjectsPage = () => {
   const { 
@@ -113,6 +114,7 @@ export const SubjectsPage = () => {
 
       <NewEnrollmentModal />
       <EditEnrollmentModal />
+      <DeleteEnrollmentModal />
     </div>
   );
 };
