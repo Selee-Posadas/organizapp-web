@@ -37,7 +37,9 @@ organizApi.interceptors.response.use(
       }
 
       if (response.status === 400) {
-        const message = response.data.message || "Invalid data";
+        const rawMessage = response.data.message;
+        
+        const message = Array.isArray(rawMessage) ? rawMessage[0] : (rawMessage || "Datos inválidos");
         return Promise.reject(new Error(message));
       }
     } else {

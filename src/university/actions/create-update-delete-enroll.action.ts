@@ -3,6 +3,7 @@ import { EnrollmentAdapter } from "../infrastructure/adapters/enrollment.adapter
 import { Enrollment } from "../domain/entities/enrollment.entity";
 import type { EnrollmentResponse } from "../infrastructure/interfaces/enrollment-response.interface";
 import { toast } from "sonner";
+import { mapEnrollmentErrorToSpanish } from "../infrastructure/helpers/enrollment-error.helper";
 
 
 export const createUpdateEnrollmentAction = async (
@@ -47,10 +48,13 @@ export const createUpdateEnrollmentAction = async (
     );
     toast.success("Inscripción creada correctamente");
     return EnrollmentAdapter.toDomain(response);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
-    toast.error(`No se pudo ${isCreating ? 'crear' : 'actualizar'} la inscripción`);
-    throw new Error('Error en la solicitud de inscripción');
+    const rawMessage = error instanceof Error ? error.message : "Error desconocido al procesar la solicitud";
+
+    const friendlyMessage = mapEnrollmentErrorToSpanish(rawMessage);
+    toast.error(friendlyMessage);
+    throw new Error(friendlyMessage);
   }
 };
 
@@ -60,7 +64,7 @@ export const deleteEnrollmentAction = async (id: string): Promise<boolean> => {
     await organizApi.delete(`/university/enroll/${id}`);
     toast.success("Inscripción eliminada correctamente");
     return true;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
     toast.error("No se pudo eliminar la inscripción");
     return false;
