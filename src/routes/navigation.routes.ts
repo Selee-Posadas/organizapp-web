@@ -21,7 +21,7 @@ export const navigationRoutes = [
       { title: "Home Académico", url: "/university" },
       { title: "Carreras", url: "/university/careers" },
       { title: "Materias", url: "/university/subjects" },
-      { title: "Horarios", url: "/university/schedule" },
+      { title: "Horarios", url: "/university/schedules" },
       { title: "Material de Estudio", url: "/university/resources" },
       { title: "Fechas Clave", url: "/university/evaluations" },
       { title: "Contactos", url: "/university/contacts" },

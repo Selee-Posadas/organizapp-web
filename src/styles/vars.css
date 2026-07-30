@@ -22,7 +22,8 @@
   --color-shadow: rgba(255, 255, 255, 0.1);
 
   --accent-primary: #5A3D5A;
-  --accent-secondary: #3D5A5A;
+  --accent-secondary: #4d7255;
   --accent-tertiary: #5A543D;
   --accent-danger: #5A3D3D;
+  --accent-quarter: #3D5A5A;
 }
