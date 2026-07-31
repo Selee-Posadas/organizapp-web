@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router";
-import { ChevronRight, LogOut, UserCircle2 } from "lucide-react";
+import { ChevronRight, LogOut } from "lucide-react";
 
 import {
   Sidebar,
@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/collapsible";
 import { useAuthStore } from "@/auth/store/auth.store";
 import { navigationRoutes } from "@/routes/navigation.routes";
+import { getInitials } from "@/utils/helpers/get-initial-word.helper";
 
 export const CustomSidebar = () => {
   const { user, logout } = useAuthStore();
@@ -102,15 +103,7 @@ export const CustomSidebar = () => {
       <SidebarFooter className="border-t-3 border-brutal-border p-4 bg-background/40">
         <div className="flex items-center gap-3 mb-4 px-2">
           <div className="size-10 rounded-full border-2 border-brutal-border bg-accent-tertiary flex items-center justify-center overflow-hidden shadow-brutal">
-            {user?.avatarId ? (
-              <img
-                src={user.avatarId}
-                alt="avatar"
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <UserCircle2 className="size-7 text-brutal-text" />
-            )}
+            <span>{getInitials(user?.name || "Usuario", {maxChars: 2})}</span>
           </div>
           <div className="flex flex-col truncate">
             <span className="font-heading text-[13px] uppercase leading-none truncate">

@@ -2,10 +2,10 @@ export interface ContactResponse {
   id: string;
   name: string;
   role: string;
-  email?: string;
-  phone?: string;
-  whatsappLink?: string;
-  notes?: string;
-  subjectName: string;
-  enrollmentId: string; 
-}
+  email?: string | null;
+  phone?: string | null;
+  whatsappLink?: string | null;
+  notes?: string | null;
+  subjectName?: string;
+  enrollmentId?: string;
+}

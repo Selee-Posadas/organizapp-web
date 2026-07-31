@@ -1,4 +1,5 @@
 import type { Schedule } from "@/university/domain/entities/schedule.entity";
+import { getInitials } from "@/utils/helpers/get-initial-word.helper";
 
 interface Props {
   schedule: Schedule;
@@ -23,8 +24,9 @@ export const ScheduleGridCard = ({ schedule, style, onClick }: Props) => {
           <span className="block text-[9px] font-black uppercase tracking-wider opacity-70 leading-none text-xs">
             {schedule.timeRange}
           </span>
-          <h4 className="text-xs md:text-sm font-black uppercase leading-tight mt-1 line-clamp-2">
-            {schedule.subjectName}
+          <h4 className="font-black uppercase">
+            <span className="lg:hidden">{getInitials(schedule.subjectName)}</span>
+            <span className="hidden lg:inline">{schedule.subjectName}</span>
           </h4>
         </div>
 

@@ -10,6 +10,7 @@ import { SubjectCard } from "@/university/components/subject/SubjectCard";
 import { NewEnrollmentModal } from "./NewEnrollmentModal";
 import { EditEnrollmentModal } from "./EditEnrollmentModal";
 import { DeleteEnrollmentModal } from "./DeleteEnrollmentModal";
+import { CustomHeader } from "@/components/custom/CustomHeader";
 
 export const SubjectsPage = () => {
   const { 
@@ -50,23 +51,7 @@ export const SubjectsPage = () => {
     <div className="p-6 space-y-8 bg-(--color-bg) text-(--color-text) min-h-screen transition-colors duration-300">
       
       {/* Header Neobrutalista */}
-      <header className="flex flex-col md:flex-row justify-between items-start gap-4 border-b-8 border-black pb-6 bg-(--accent-primary) p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] text-black transform -rotate-1">
-        <div className="space-y-1">
-          <h1 className="text-5xl font-black uppercase tracking-tighter leading-none border-b-4 border-black inline-block">
-            MIS MATERIAS
-          </h1>
-          <p className="text-xs font-bold uppercase opacity-70 italic">
-            Gestioná tu progreso académico sin vueltas.
-          </p>
-        </div>
-        
-        <Button 
-          onClick={openNewEnrollment}
-          className="bg-(--accent-mint) border-4 border-black rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all font-black uppercase text-black"
-        >
-          <Plus className="mr-2 h-5 w-5" /> Nueva Inscripción
-        </Button>
-      </header>
+      <CustomHeader title="Mis Materias" description="Gestioná tu progreso académico sin vueltas" colorHeader="accent-primary" icon={<Plus size={32} />} buttonAction={openNewEnrollment} colorButton="accent-mint" sizeButton={16} />
 
       <section className="space-y-4">
          <h2 className="text-xs font-black uppercase opacity-60">Filtrar por Carrera / Curso</h2>

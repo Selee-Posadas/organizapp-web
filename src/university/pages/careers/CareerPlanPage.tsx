@@ -7,6 +7,7 @@ import { Plus, BookOpen, Clock, Pencil } from "lucide-react";
 import CustomSpinner from "@/components/custom/CustomSpinner";
 import { AddSubjectModal } from "@/university/components/career/AddSubjectModal";
 import type { Subject } from "@/university/domain/entities/subject.entity";
+import { CustomHeader } from "@/components/custom/CustomHeader";
 
 export const CareerPlanPage = () => {
   const { careerId } = useParams<{ careerId: string }>();
@@ -40,7 +41,7 @@ export const CareerPlanPage = () => {
 
   return (
     <div className="p-6 space-y-10 bg-(--color-bg) min-h-screen text-black">
-      <header className="flex justify-between items-end border-b-8 border-black pb-6 bg-(--accent-mint) p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transform rotate-1">
+      {/* <header className="flex justify-between items-end border-b-8 border-black pb-6 bg-(--accent-mint) p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transform rotate-1">
         <div>
           <h1 className="text-4xl font-black uppercase italic">Plan de Estudios</h1>
           <p className="text-xs font-bold opacity-70">Cargá las materias de tu tecnicatura.</p>
@@ -51,7 +52,16 @@ export const CareerPlanPage = () => {
         >
           <Plus className="mr-2" /> Agregar Materia
         </Button>
-      </header>
+      </header> */}
+
+      <CustomHeader 
+        title="Plan de Estudios" 
+        description={"Cargá las materias de tu tecnicatura."} 
+        colorHeader="accent-quarter" 
+        icon={<Plus size={24} />} 
+        buttonAction={handleNewSubject}
+        colorButton="accent-primary" 
+      />
 
       <div className="space-y-12">
         {Object.entries(subjectsByYear).sort().map(([year, yearSubjects]) => (

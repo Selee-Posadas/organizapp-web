@@ -13,7 +13,7 @@ export class Contact {
 
   constructor(
     id: string,
-    enrollmentId: string,
+    enrollmentId: string = '',
     name: string,
     role: ContactRule,
     email: string | null = null,
@@ -43,7 +43,7 @@ export class Contact {
       TUTOR: 'Tutor/a',
       PEER: 'Compañero/a'
     };
-    return labels[this.role];
+    return labels[this.role] || this.role;
   }
 
   get hasContactInfo(): boolean {

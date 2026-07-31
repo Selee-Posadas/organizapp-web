@@ -6,6 +6,7 @@ import CustomSpinner from "@/components/custom/CustomSpinner";
 import type { Schedule } from "@/university/domain/entities/schedule.entity";
 import type { Career } from "@/university/domain/entities/career.entity";
 import { UniversityFilterPills } from "@/university/components/UniversityFilterPilss";
+import { CustomHeader } from "@/components/custom/CustomHeader";
 
 export const SchedulesPage = () => {
   const [selectedCareerId, setSelectedCareerId] = useState<string>("ALL");
@@ -43,7 +44,7 @@ export const SchedulesPage = () => {
   return (
     <div className="p-6 space-y-8 bg-[var(--color-bg)] min-h-screen text-black">
       {/* Header */}
-      <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b-8 border-black pb-6 bg-[var(--accent-secondary)] p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transform -rotate-1">
+      {/* <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b-8 border-black pb-6 bg-[var(--accent-secondary)] p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transform -rotate-1">
         <div>
           <h1 className="text-4xl md:text-5xl font-black uppercase italic tracking-tighter">
             Horarios
@@ -52,7 +53,8 @@ export const SchedulesPage = () => {
             Organizador semanal de clases
           </p>
         </div>
-      </header>
+      </header> */}
+      <CustomHeader title="Horarios" description="Organizador semanal de clases" colorHeader="accent-secondary" colorButton="accent-mint" sizeButton={16} />
 
       {/* Filtro superior por carrera */}
       <UniversityFilterPills

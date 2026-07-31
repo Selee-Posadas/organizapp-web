@@ -5,7 +5,7 @@ export class ContactAdapter {
   static toDomain(resp: ContactResponse): Contact {
     return new Contact(
       resp.id,
-      resp.enrollmentId,
+      resp.enrollmentId ?? '',
       resp.name,
       resp.role as ContactRule,
       resp.email ?? null,
@@ -15,4 +15,4 @@ export class ContactAdapter {
       resp.subjectName
     );
   }
-}
+}
