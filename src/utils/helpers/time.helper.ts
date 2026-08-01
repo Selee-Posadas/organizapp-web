@@ -82,7 +82,7 @@ export const isClassContinuingInSlot = (
 
 
 export const calculateSlotSpan = (
-  classStartTime: string,
+  _classStartTime: string,
   classEndTime: string,
   slotStartTime: string,
   stepHours: number = 1

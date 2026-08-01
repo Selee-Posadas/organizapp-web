@@ -10,7 +10,8 @@ export class ResourceAdapter {
       resp.type as ResourceType,
       resp.url,
       resp.isRead,
-      resp.subjectName
+      resp.subjectName,
+      resp.description || null
     );
   }
-}
+}

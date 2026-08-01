@@ -8,6 +8,7 @@ export class Resource {
   public url: string | null;
   public isRead: boolean;
   public subjectName?: string;
+  public description?: string | null;
 
   constructor(
     id: string,
@@ -16,7 +17,8 @@ export class Resource {
     type: ResourceType,
     url: string | null = null,
     isRead: boolean = false,
-    subjectName?: string
+    subjectName?: string,
+    description?: string | null,
   ) {
     this.id = id;
     this.enrollmentId = enrollmentId;
@@ -25,12 +27,13 @@ export class Resource {
     this.url = url;
     this.isRead = isRead;
     this.subjectName = subjectName;
-
+    this.description = description || null;
 
     if (!name || name.length < 2) {
       throw new Error('Resource name is too short (at leats 2 characters).');
     }
   }
+
 
   get iconName(): string {
     const icons: Record<ResourceType, string> = {
@@ -50,3 +53,15 @@ export class Resource {
     return labels[this.type];
   }
 }
+
+export interface ResourcePaginationMeta {
+  totalItems: number;
+  totalPages: number;
+  currentPage: number;
+  limit: number;
+}
+
+export interface PaginatedResourcesResult {
+  resources: Resource[];
+  meta: ResourcePaginationMeta;
+}

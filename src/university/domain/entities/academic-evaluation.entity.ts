@@ -1,4 +1,4 @@
-export type EvaluationType = 'PARTIAL' | 'TP' | 'FINAL' | 'PROJECT';
+export type EvaluationType = 'PARTIAL' | 'TP' | 'FINAL' | 'PROJECT' | 'CHALLENGE';
 
 export class AcademicEvaluation {
   public id: string;
@@ -38,27 +38,44 @@ export class AcademicEvaluation {
   }
 
   get formattedDate(): string {
-    return this.date.toLocaleDateString('es-AR', { day: 'numeric', month: 'long' });
+    try {
+      return this.date.toLocaleDateString('es-AR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+    } catch {
+      return 'Fecha sin definir';
+    }
   }
 
   get daysUntil(): number {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const examDate = new Date(this.date);
-    examDate.setHours(0, 0, 0, 0);
-    
-    const diffTime = examDate.getTime() - today.getTime();
-    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    try {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const examDate = new Date(this.date);
+      examDate.setHours(0, 0, 0, 0);
+      
+      const diffTime = examDate.getTime() - today.getTime();
+      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    } catch {
+      return 0;
+    }
   }
-
 
   get typeLabel(): string {
     const labels: Record<EvaluationType, string> = {
       PARTIAL: 'Parcial',
       TP: 'Trabajo Práctico',
       FINAL: 'Final',
-      PROJECT: 'Proyecto'
+      PROJECT: 'Proyecto',
+      CHALLENGE: 'Desafío'
     };
-    return labels[this.type];
+    return labels[this.type] || 'Examen';
+  }
+
+  get statusLabel(): string {
+    const labels: Record<string, string> = {
+      PENDING: 'Pendiente',
+      PASSED: 'Aprobado',
+      FAILED: 'Desaprobado',
+    };
+    return labels[this.status] || 'Pendiente';
   }
 }
