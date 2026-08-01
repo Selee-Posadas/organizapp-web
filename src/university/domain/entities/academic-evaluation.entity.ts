@@ -48,11 +48,11 @@ export class AcademicEvaluation {
   get daysUntil(): number {
     try {
       const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const examDate = new Date(this.date);
-      examDate.setHours(0, 0, 0, 0);
-      
-      const diffTime = examDate.getTime() - today.getTime();
+      const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+      const d = new Date(this.date);
+      const examUtc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+
+      const diffTime = examUtc - todayUtc;
       return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     } catch {
       return 0;
