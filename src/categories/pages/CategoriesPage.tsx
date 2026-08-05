@@ -33,7 +33,7 @@ export const CategoriesPage: React.FC = () => {
   }, [categories, searchTerm, typeFilter]);
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 space-y-8 bg-[var(--color-bg)] text-[var(--color-text)] min-h-screen">
+    <div className="p-4 sm:p-6 md:p-8 space-y-8 bg-(--color-bg) text-(--color-text) min-h-screen">
       <CustomHeader
         title="Categorías"
         description="Gestiona las categorías globales de tus tareas, materias, gastos y hábitos"

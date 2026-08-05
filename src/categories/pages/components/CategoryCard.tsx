@@ -40,7 +40,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
       onClick={onClick}
       className="bg-surface border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-all cursor-pointer group flex flex-col justify-between h-full overflow-hidden p-0"
     >
-      <CardHeader className="p-3! space-y-0 shrink-0 border-b-1 border-gray-300">
+      <CardHeader className="p-3! space-y-0 shrink-0 border-b border-gray-300">
         <div className="flex items-center justify-between gap-2.5 w-full">
           <CustomBadge
             bgColor={getTypeBadgeClass(category.type)}
