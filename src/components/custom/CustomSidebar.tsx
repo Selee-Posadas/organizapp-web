@@ -28,7 +28,7 @@ export const CustomSidebar = () => {
   const { pathname } = useLocation();
 
   return (
-    <Sidebar className="border-r-3 border-brutal-border bg-surface">
+    <Sidebar className="border-r-3 border-brutal-border bg-white">
       <SidebarHeader className="p-2.75 border-b-3 border-brutal-border">
         <Link to="/" className="flex items-center gap-3">
           <div className="size-8 bg-accent-primary border-2 border-brutal-border rounded-brutal flex items-center justify-center font-heading text-xl shadow-[2px_2px_0px_0px_var(--color-border)]">

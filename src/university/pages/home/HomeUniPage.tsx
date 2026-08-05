@@ -15,6 +15,8 @@ import { PomodoroWidget } from "../../components/widgets/PomodoroWidget";
 import CustomSpinner from "@/components/custom/CustomSpinner";
 import { UniversityFilterPills } from "@/university/components/UniversityFilterPilss";
 import { ProgressWidget } from "@/university/components/widgets/ProgressWidget";
+import { useTasks } from "@/tasks/hooks/useTasks";
+
 
 export const HomeUniPage = () => {
   const [selectedFilter, setSelectedFilter] = useState("all");
@@ -23,6 +25,7 @@ export const HomeUniPage = () => {
   const { data: todayClasses = [], isLoading: loadingSchedules } = useTodaySchedules();
   const { data: evaluations = [], isLoading: loadingEvals } = useEvaluations();
   const { saveEvaluation } = useEvaluation();
+  const { data: tasks = [], isLoading: loadingTasks } = useTasks()
 
   if (loadingEnroll || loadingSchedules || loadingEvals) return <CustomSpinner />;
 
@@ -52,31 +55,6 @@ export const HomeUniPage = () => {
     }))
     .slice(0, 3);
 
-  // Widget de Tareas / Entregas: Pendientes o con vencimiento cercano (entre -3 y 14 días)
-  const pendingTasks = filteredEvaluations
-    .filter(ev => ev.status === "PENDING" || (ev.daysUntil >= -3 && ev.daysUntil <= 14))
-    .sort((a, b) => a.daysUntil - b.daysUntil)
-    .map(ev => ({
-      id: ev.id,
-      title: `${ev.typeLabel}: ${ev.subjectName || 'Materia'}`,
-      isCompleted: ev.status === "PASSED",
-      daysUntil: ev.daysUntil,
-      deadline: ev.daysUntil === 0 ? "Hoy" : ev.daysUntil === 1 ? "Mañana" : ev.daysUntil < 0 ? `Vencido (${Math.abs(ev.daysUntil)} d)` : `${ev.daysUntil} d`,
-      status: ev.status
-    }))
-    .slice(0, 6);
-
-  const handleToggleTask = async (id: string, isCurrentlyCompleted: boolean) => {
-    try {
-      await saveEvaluation({
-        id,
-        status: isCurrentlyCompleted ? "PENDING" : "PASSED",
-      });
-    } catch (error) {
-      console.error("Error al actualizar estado de la tarea:", error);
-    }
-  };
-
   return (
     <div className="p-6 space-y-8 bg-(--color-bg) text-(--color-text) min-h-screen transition-colors duration-300">
       <header className="space-y-6">
@@ -96,7 +74,7 @@ export const HomeUniPage = () => {
 
         <div className="xl:col-span-5 flex flex-col gap-8">
           <MiniCalendar evaluations={filteredEvaluations} />
-          <TasksWidget tasks={pendingTasks} onToggleTask={handleToggleTask} /> 
+          <TasksWidget tasks={tasks}/> 
         </div>
 
         <div className="xl:col-span-3 flex flex-col gap-8">

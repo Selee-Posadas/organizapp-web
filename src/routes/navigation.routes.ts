@@ -51,12 +51,13 @@ export const navigationRoutes = [
   {
     title: "Planificación",
     icon: CheckSquare,
-    url: "/planner",
+    url: "/planning",
     subItems: [
-      { title: "Tareas (To-Do)", url: "/planner/tasks" },
-      { title: "Calendario", url: "/planner/calendar" },
-      { title: "Metas (Goals)", url: "/planner/goals" },
-      { title: "Hábitos", url: "/planner/habits" },
+      { title: "Home Planificación", url: "/planning" },
+      { title: "Tareas (To-Do)", url: "/planning/tasks" },
+      { title: "Calendario", url: "/planning/calendar" },
+      { title: "Metas (Goals)", url: "/planning/goals" },
+      { title: "Hábitos", url: "/planning/habits" },
     ]
   },
   {

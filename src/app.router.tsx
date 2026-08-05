@@ -29,6 +29,7 @@ const HomeUniPage = lazy(() =>
     default: m.HomeUniPage,
   })),
 );
+
 const SubjectsPage = lazy(() =>
   import("./university/pages/subjects/SubjectsPage").then((m) => ({
     default: m.SubjectsPage,
@@ -87,6 +88,36 @@ const ResourcesPage = lazy(() =>
 const ResourceDetailPage = lazy(() =>
   import("./university/pages/resources/ResourceDetailPage").then((m) => ({
     default: m.ResourceDetailPage,
+  })),
+);
+
+const PlanningLayout = lazy(() =>
+  import("./tasks/layouts/PlanningLayout").then((m) => ({
+    default: m.PlanningLayout,
+  })),
+);
+
+const PlanningPage = lazy(() =>
+  import("./tasks/pages/home/HomePlannig").then((m) => ({
+    default: m.HomePlanning,
+  })),
+);
+
+const TasksPage = lazy(() =>
+  import("./tasks/pages/tasks/TasksPage").then((m) => ({
+    default: m.TasksPage,
+  })),
+);
+
+const GoalsPage = lazy(() =>
+  import("./goals/pages/GoalsPage").then((m) => ({
+    default: m.GoalsPage,
+  })),
+);
+
+const CategoriesPage = lazy(() =>
+  import("./categories/pages/CategoriesPage").then((m) => ({
+    default: m.CategoriesPage,
   })),
 );
 
@@ -202,6 +233,44 @@ export const appRouter = createBrowserRouter([
                     element: withSuspense(<ContactDetailPage />),
                   },
                 ],
+              },
+            ],
+          },
+          {
+            path: 'planning',
+            element: withSuspense(<PlanningLayout />),
+            children: [
+              {
+                index: true,
+                element: withSuspense(<PlanningPage />),
+              },
+              {
+                path: "tasks",
+                children: [
+                  {
+                    index: true,
+                    element: withSuspense(<TasksPage />),
+                  },
+                ],
+              },
+              {
+                path: "goals",
+                children: [
+                  {
+                    index: true,
+                    element: withSuspense(<GoalsPage />),
+                  },
+                ],
+              },
+
+            ],
+          },
+          {
+            path: "/settings/categories",
+            children: [
+              {
+                index: true,
+                element: withSuspense(<CategoriesPage />),
               },
             ],
           },

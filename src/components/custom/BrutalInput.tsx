@@ -31,16 +31,16 @@ export const BrutalInput = (props: Props) => {
   return (
     <div className={cn("flex flex-col mb-3 w-full", containerClassName)}>
       {label && (
-        <label className="font-heading text-brutal-text text-sm mb-1 uppercase tracking-wide">
+        <label className="font-heading text-brutal-text text-sm mb-1 uppercase tracking-wide md:text-xs">
           {label}
         </label>
       )}
       <div
         className={cn(
-          "flex items-center bg-surface border-3 border-brutal-border rounded-brutal shadow-brutal px-3 transition-all focus-within:ring-2 focus-within:ring-accent-primary focus-within:ring-offset-0 focus-within:border-accent-primary",
+          "flex items-center bg-surface border-2 border-brutal-border rounded-brutal shadow-brutal px-3 transition-all focus-within:ring-2 focus-within:ring-accent-primary focus-within:ring-offset-0 focus-within:border-accent-primary",
           "overflow-hidden",
           error &&
-            "border-accent-danger shadow-[4px_4px_0px_0px_var(--accent-danger)]",
+            "border-accent-danger shadow-[2px_2px_0px_0px_var(--accent-danger)]",
         )}
       >
         {Icon && <Icon size={18} className="text-gray-500 mr-2 shrink-0" />}

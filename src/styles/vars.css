@@ -10,6 +10,17 @@
   --accent-secondary: #AFFFBF;
   --accent-tertiary: #FFF4D1;
   --accent-quarter: #D1FFFF;
+  --accent-fifth: #E1BEE7;
+  --accent-sixth: #C5CAE9;
+  --accent-seventh: #BBDEFB;
+  --accent-eighth: #B2EBF2;
+  --accent-ninth: #B2DFDB;
+  --accent-tenth: #C8E6C9;
+  --accent-eleventh: #DCEDC8;
+  --accent-twelfth: #FFF9C4;
+  --accent-thirteenth: #FFE082;
+  --accent-fourteenth: #FFCDD2;
+  --accent-fifteenth: #F8BBD0;
   --accent-danger: #FFD1D1;
   --accent-mint: #72e98a;
 }
@@ -26,4 +37,15 @@
   --accent-tertiary: #5A543D;
   --accent-danger: #5A3D3D;
   --accent-quarter: #3D5A5A;
+  --accent-fifth: #2C5555;
+  --accent-sixth: #2C3A5A;
+  --accent-seventh: #4D6B65;
+  --accent-eighth: #5A3D5A;
+  --accent-ninth: #4D6B65;
+  --accent-tenth: #2C5555;
+  --accent-eleventh: #4D6B65;
+  --accent-twelfth: #2C5555;
+  --accent-thirteenth: #4D6B65;
+  --accent-fourteenth: #2C5555;
+  --accent-fifteenth: #4D6B65;
 }

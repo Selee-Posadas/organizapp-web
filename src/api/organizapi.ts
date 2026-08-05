@@ -8,6 +8,9 @@ export const organizApi = axios.create({
   },
 });
 
+export const apiClient = organizApi;
+
+
 organizApi.interceptors.request.use(
   async (config) => {
     const storage = localStorage.getItem("auth-storage");

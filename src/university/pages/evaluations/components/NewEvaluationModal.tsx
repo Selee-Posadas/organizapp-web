@@ -41,9 +41,9 @@ export const NewEvaluationModal = () => {
         enrollmentId: data.enrollmentId,
         type: data.type,
         status: data.status || "PENDING",
-        topics: data.topics || undefined,
-        grade: data.grade ? Number(data.grade) : undefined,
-        reflection: data.reflection || undefined,
+        topics: data.topics || null,
+        grade: data.grade ? Number(data.grade) : null,
+        reflection: data.reflection || null,
         date: new Date(data.date),
       });
       reset();

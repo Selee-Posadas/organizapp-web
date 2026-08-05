@@ -1,54 +1,139 @@
+import React, { useState } from "react";
 import { useNavigate } from "react-router";
-
-export interface TaskItem {
-  id: string;
-  title: string;
-  isCompleted: boolean;
-  deadline?: string;
-  daysUntil?: number;
-  status?: string;
-}
+import { useCategories } from "@/categories/hooks/useCategories";
+import {
+  useTasks,
+  useTask,
+} from "@/tasks/hooks/useTasks";
+import { useEnrollments } from "@/university/hooks/useEnrollments";
+import type { Task } from "@/tasks/domain/entities/task.entity";
+import { CardTaskWidget } from "./CardTaskWidget";
+import { QuickTaskModal } from "./QuickTaskModal";
+import type { QuickTaskFormData } from "./QuickTaskModal";
+import { Plus } from "lucide-react";
+import CustomSpinner from "@/components/custom/CustomSpinner";
+import { toast } from "sonner";
 
 interface Props {
-  tasks: TaskItem[];
-  onToggleTask?: (id: string, isCompleted: boolean) => void;
+  tasks?: Task[];
+  onToggleTask?: (id: string, currentStatus: string) => void;
 }
 
-export const TasksWidget = ({ tasks, onToggleTask }: Props) => {
+export const TasksWidget: React.FC<Props> = () => {
   const navigate = useNavigate();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [taskToEdit, setTaskToEdit] = useState<Task | null>(null);
 
-  const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>, task: TaskItem) => {
-    e.stopPropagation();
-    if (onToggleTask) {
-      onToggleTask(task.id, task.isCompleted);
-    }
+  const { data: categories = [], isLoading: loadingCategories } =
+    useCategories("UNIVERSITY");
+  const universityCategory =
+    categories.find((c) => c.type === "UNIVERSITY") || categories[0];
+
+  const { data: allTasks = [], isLoading: loadingTasks } = useTasks(
+    universityCategory ? { categoryId: universityCategory.id } : {}
+  );
+  const { data: enrollments = [] } = useEnrollments({ withDetails: true });
+
+  const {
+    createTask,
+    updateTask,
+    toggleTaskStatus,
+    deleteTask,
+    isCreating,
+    isUpdating,
+  } = useTask();
+
+  const universityTasks = allTasks.filter(
+    (t) =>
+      (universityCategory && t.categoryId === universityCategory.id) ||
+      t.enrollmentId !== null
+  );
+
+  const sortedTasks = [...universityTasks].sort((a, b) => {
+    const aCompleted = a.status === "COMPLETED" || a.status === "DONE";
+    const bCompleted = b.status === "COMPLETED" || b.status === "DONE";
+    if (aCompleted !== bCompleted) return aCompleted ? 1 : -1;
+    const aDate = a.dueDate ? new Date(a.dueDate).getTime() : Infinity;
+    const bDate = b.dueDate ? new Date(b.dueDate).getTime() : Infinity;
+    return aDate - bDate;
+  });
+
+  const handleToggleTask = (id: string, currentStatus: string) => {
+    toggleTaskStatus({ id, currentStatus });
   };
 
-  const getDeadlineBadge = (task: TaskItem) => {
-    if (task.daysUntil === undefined && !task.deadline) return null;
-    if (task.daysUntil !== undefined) {
-      if (task.daysUntil === 0) {
-        return <span className="text-[9px] font-black text-amber-600 uppercase bg-amber-100 border border-black px-1.5 py-0.5">Hoy</span>;
+  const handleDeleteTask = (id: string) => {
+    deleteTask(id);
+  };
+
+  const handleCreateClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setTaskToEdit(null);
+    setIsModalOpen(true);
+  };
+
+  const handleEditClick = (task: Task) => {
+    setTaskToEdit(task);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setTaskToEdit(null);
+  };
+
+  const handleQuickTaskSubmit = async (data: QuickTaskFormData) => {
+    try {
+      if (taskToEdit) {
+        await updateTask({
+          id: taskToEdit.id,
+          title: data.title,
+          description: data.description || undefined,
+          priority: data.priority,
+          dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : undefined,
+          enrollmentId: data.enrollmentId || undefined,
+          categoryId: data.categoryId || universityCategory?.id || undefined,
+        });
+        toast.success("Tarea universitaria actualizada");
+      } else {
+        await createTask({
+          title: data.title,
+          description: data.description || undefined,
+          priority: data.priority,
+          energyRequired: "MEDIUM",
+          dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : undefined,
+          enrollmentId: data.enrollmentId || undefined,
+          categoryId: data.categoryId || universityCategory?.id || undefined,
+        });
+        toast.success("Tarea universitaria creada");
       }
-      if (task.daysUntil === 1) {
-        return <span className="text-[9px] font-black text-amber-600 uppercase bg-amber-100 border border-black px-1.5 py-0.5">Mañana</span>;
-      }
-      if (task.daysUntil < 0) {
-        return <span className="text-[9px] font-black text-red-600 uppercase bg-red-100 border border-black px-1.5 py-0.5">Vencido ({Math.abs(task.daysUntil)} d)</span>;
-      }
-      return <span className="text-[9px] font-bold text-black/75 uppercase bg-gray-100 border border-black px-1.5 py-0.5">Faltan {task.daysUntil} d</span>;
+      handleCloseModal();
+    } catch (error) {
+      console.error("Error al guardar tarea universitaria:", error);
+      toast.error("No se pudo guardar la tarea universitaria");
     }
-    return <span className="text-[9px] font-bold text-red-500 uppercase">{task.deadline}</span>;
   };
 
   return (
     <div className="bg-surface border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] text-black flex flex-col h-full">
-      <div 
+      <div
         onClick={() => navigate("/university/evaluations")}
         className="p-3 border-b-4 border-black flex justify-between items-center bg-white cursor-pointer hover:bg-gray-50 transition-colors"
       >
-        <h3 className="font-black uppercase text-xs">Tareas / Entregas 🚀</h3>
-        <button 
+        <div className="flex items-center gap-2">
+          <h3 className="font-black uppercase text-xs">
+            Tareas Universitarias 🚀
+          </h3>
+          <button
+            type="button"
+            onClick={handleCreateClick}
+            title="Crear Tarea Universitaria"
+            className="w-6 h-6 bg-(--accent-mint) border-2 border-black font-black text-xs flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+          </button>
+        </div>
+        <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
@@ -59,42 +144,40 @@ export const TasksWidget = ({ tasks, onToggleTask }: Props) => {
           Ver más
         </button>
       </div>
+
       <div className="p-2 space-y-2 flex-1 overflow-y-auto max-h-[300px]">
-        {tasks.length > 0 ? (
-          tasks.map((task) => (
-            <div
+        {loadingCategories || loadingTasks ? (
+          <div className="py-8 flex justify-center">
+            <CustomSpinner />
+          </div>
+        ) : sortedTasks.length > 0 ? (
+          sortedTasks.map((task) => (
+            <CardTaskWidget
               key={task.id}
-              onClick={() => onToggleTask && onToggleTask(task.id, task.isCompleted)}
-              className="flex items-center justify-between gap-3 p-2.5 border-2 border-black bg-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
-            >
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <input
-                  type="checkbox"
-                  checked={task.isCompleted}
-                  onChange={(e) => handleCheckboxChange(e, task)}
-                  onClick={(e) => e.stopPropagation()}
-                  className="w-5 h-5 border-2 border-black rounded-none checked:bg-(--accent-mint) appearance-none cursor-pointer flex-shrink-0 relative checked:after:content-['✓'] checked:after:absolute checked:after:inset-0 checked:after:flex checked:after:items-center checked:after:justify-center checked:after:text-black checked:after:font-black checked:after:text-xs"
-                />
-                <span
-                  className={`text-xs font-black uppercase truncate ${
-                    task.isCompleted ? "line-through opacity-40" : ""
-                  }`}
-                  title={task.title}
-                >
-                  {task.title}
-                </span>
-              </div>
-              <div className="flex-shrink-0">
-                {getDeadlineBadge(task)}
-              </div>
-            </div>
+              task={task}
+              onToggle={handleToggleTask}
+              onEdit={handleEditClick}
+              onDelete={handleDeleteTask}
+            />
           ))
         ) : (
           <div className="p-8 text-center text-xs font-bold opacity-40 uppercase italic">
-            No hay tareas pendientes próximas
+            No hay tareas universitarias registradas
           </div>
         )}
       </div>
+
+      <QuickTaskModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onSubmit={handleQuickTaskSubmit}
+        isPending={isCreating || isUpdating}
+        taskToEdit={taskToEdit}
+        defaultCategoryId={universityCategory?.id}
+        enrollments={enrollments}
+      />
     </div>
   );
 };
+
+export { TasksWidget as TaskWidget };
