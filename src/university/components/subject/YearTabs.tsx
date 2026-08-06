@@ -9,7 +9,7 @@ interface Props {
 
 export const YearTabs = ({ years, selectedYear, onSelect, className }: Props) => {
   return (
-    <div className={cn("flex border-b-4 border-black overflow-x-auto", className)}>
+    <div className={cn("flex border-b-4 border-black", className)}>
       {years.map((year) => {
         const isSelected = selectedYear === year;
         

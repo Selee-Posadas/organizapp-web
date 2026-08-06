@@ -3,13 +3,21 @@ import { create } from 'zustand';
 
 interface UniversityState {
   selectedCareerId: string | null;
+  editingCareerId: string | null;
+  deleteCareerId: string | null;
+  isNewCareerOpen: boolean;
+  isEditCareerOpen: boolean;
+  isDeleteCareerOpen: boolean;
+  isDetailCareerOpen: boolean;
 
   isNewEnrollmentOpen: boolean;
   isEditEnrollmentOpen: boolean;
   editingEnrollmentId: string | null;
   isDeleteEnrollmentOpen: boolean;
   deleteEnrollmentId: string | null;
+  isDetailEnrollmentOpen: boolean;
   
+  selectedEnrollmentId: string | null;
   selectedContactId: string | null;
   selectedSubjectId: string | null;
 
@@ -34,6 +42,15 @@ interface UniversityState {
   selectedEvaluationId: string | null;
 
   setSelectedCareerId: (id: string | null) => void;
+  openNewCareer: () => void;
+  closeNewCareer: () => void;
+  openEditCareer: (id: string) => void;
+  closeEditCareer: () => void;
+  openDeleteCareer: (id: string) => void;
+  closeDeleteCareer: () => void;
+  openDetailCareer: (id: string) => void;
+  closeDetailCareer: () => void;
+
   openNewEnrollment: () => void;
   closeNewEnrollment: () => void;
   openEditEnrollment: (id: string) => void;
@@ -41,6 +58,9 @@ interface UniversityState {
   openDeleteEnrollment: (id: string) => void;
   closeDeleteEnrollment: () => void;
   setSelectedSubjectId: (id: string | null) => void;
+  openDetailEnrollment: (id: string) => void;
+  closeDetailEnrollment: () => void;
+  setSelectedEnrollmentId: (id: string | null) => void;
 
   setSelectedContactId: (id: string | null) => void;
   openNewContact: () => void;
@@ -69,14 +89,24 @@ interface UniversityState {
 
 export const useUniversityStore = create<UniversityState>((set) => ({
   selectedCareerId: null,
+  editingCareerId: null,
+  deleteCareerId: null,
+  isNewCareerOpen: false,
+  isEditCareerOpen: false,
+  isDeleteCareerOpen: false,
+  isDetailCareerOpen: false,
+
   isNewEnrollmentOpen: false,
   isEditEnrollmentOpen: false,
   editingEnrollmentId: null,
   isDeleteEnrollmentOpen: false,
   deleteEnrollmentId: null,
+  isDetailEnrollmentOpen: false,
+  selectedEnrollmentId: null,
 
   selectedSubjectId: null,
   selectedContactId: null,
+
   isNewContactOpen: false,
   isEditContactOpen: false,
   isDeleteContactOpen: false,
@@ -98,6 +128,15 @@ export const useUniversityStore = create<UniversityState>((set) => ({
   selectedEvaluationId: null,
 
   setSelectedCareerId: (id) => set({ selectedCareerId: id }),
+  openNewCareer: () => set({ isNewCareerOpen: true }),
+  closeNewCareer: () => set({ isNewCareerOpen: false }),
+  openEditCareer: (id) => set({ isEditCareerOpen: true, editingCareerId: id }),
+  closeEditCareer: () => set({ isEditCareerOpen: false, editingCareerId: null }),
+  openDeleteCareer: (id) => set({ isDeleteCareerOpen: true, deleteCareerId: id }),
+  closeDeleteCareer: () => set({ isDeleteCareerOpen: false, deleteCareerId: null }),
+  openDetailCareer: (id) => set({ isDetailCareerOpen: true, selectedCareerId: id }),
+  closeDetailCareer: () => set({ isDetailCareerOpen: false, selectedCareerId: null }),
+
   openNewEnrollment: () => set({ isNewEnrollmentOpen: true }),
   closeNewEnrollment: () => set({ isNewEnrollmentOpen: false }),
   openEditEnrollment: (id) => set({ isEditEnrollmentOpen: true, editingEnrollmentId: id }),
@@ -105,6 +144,9 @@ export const useUniversityStore = create<UniversityState>((set) => ({
   openDeleteEnrollment: (id) => set({ isDeleteEnrollmentOpen: true, deleteEnrollmentId: id }),
   closeDeleteEnrollment: () => set({ isDeleteEnrollmentOpen: false, deleteEnrollmentId: null }),
   setSelectedSubjectId(id) {set({ selectedSubjectId: id })},
+  openDetailEnrollment: (id) => set({ isDetailEnrollmentOpen: true, selectedSubjectId: id }),
+  closeDetailEnrollment: () => set({ isDetailEnrollmentOpen: false, selectedSubjectId: null }),
+  setSelectedEnrollmentId(id) {set({ selectedEnrollmentId: id })},
   
   setSelectedContactId(id) {set({ selectedContactId: id })},
   openNewContact: () => set({ isNewContactOpen: true }),

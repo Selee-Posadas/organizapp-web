@@ -18,7 +18,7 @@ const buttonVariants = cva(
         quarter: "bg-accent-quarter text-brutal-text shadow-brutal active:translate-y-1 active:translate-x-1 active:shadow-none",
         destructive: "bg-accent-danger text-brutal-text shadow-brutal active:translate-y-1 active:translate-x-1 active:shadow-none",
         
-        outline: "border-3 border-brutal-border bg-background hover:bg-surface shadow-brutal active:translate-y-1 active:translate-x-1 active:shadow-none",
+        outline: "border-2 border-brutal-border bg-background hover:bg-surface shadow-brutal active:translate-y-1 active:translate-x-1 active:shadow-none",
         ghost: "border-none shadow-none hover:bg-surface active:translate-y-0",
         link: "border-none shadow-none text-primary underline-offset-4 hover:underline active:translate-y-0",
       },

@@ -30,7 +30,17 @@ export const createUpdateCareerAction = async (career: Partial<Career>): Promise
     });
     return response;
   } catch (error) {
-    console.error("Action Error:", error);
+    console.error("Create/Update Error:", error);
     throw new Error("Error al guardar la carrera en el servidor");
+  }
+};
+
+export const deleteCareerAction = async (careerId: string): Promise<boolean> => {
+  try {
+    await organizApi.delete(`/university/career/${careerId}`);
+    return true;
+  } catch (error) {
+    console.error("Delete Error:", error);
+    return false;
   }
 };

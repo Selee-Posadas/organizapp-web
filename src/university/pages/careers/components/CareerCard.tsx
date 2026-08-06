@@ -1,0 +1,78 @@
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { GraduationCap, Pencil, Trash2 } from "lucide-react";
+import type { Career } from "@/university/domain/entities/career.entity";
+import { useUniversityStore } from "@/university/store/useUniversityStore";
+import { CustomBadge } from "@/components/custom/CustomBagdge";
+
+interface Props {
+  career: Career;
+  onEdit: (career: Career) => void;
+  onDelete?: (careerId: string) => void;
+  onClick?: (career: Career) => void;
+}
+
+export const CareerCard = ({ career, onEdit, onDelete, onClick }: Props) => {
+  const openDetailCareer = useUniversityStore((state) => state.openDetailCareer);
+
+  const handleCardClick = () => {
+    openDetailCareer(career.id);
+  }
+
+  return (
+    <Card
+      className="group relative border-4 border-black p-6 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 hover:shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] transition-all flex flex-col justify-between"
+      onClick={handleCardClick}
+    >
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div className="p-3 bg-[var(--accent-primary)] border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] rounded-2xl">
+            <GraduationCap size={24} className="text-black" />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={(e) => {
+                e.stopPropagation();
+                onEdit(career)
+              }}
+              className="bg-[var(--accent-tertiary)] border-2 border-black p-2 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:-translate-y-1 rounded-none"
+              title="Editar carrera"
+            >
+              <Pencil size={9}/>
+            </Button>
+
+            {onDelete && (
+              <Button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete(career.id)
+                }}
+                className="bg-[var(--accent-fourteenth)] border-2 border-black p-2 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:-translate-y-1 rounded-none"
+                title="Eliminar carrera"
+                size="sm"
+              >
+                <Trash2 size={9} />
+              </Button>
+            )}
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="p-0 m-0 space-y-8">
+        <h3 className="pt-2 text-2xl font-black uppercase leading-tight text-black">
+          {career.name}
+        </h3>
+
+        <div className="mt-2 flex flex-wrap gap-2">
+          <CustomBadge bgColor="ACCENT_NINTH" label={career.type} className="text-[9px]" />
+          <CustomBadge bgColor="ACCENT_SIXTH" label={career.institution || "Sin institucion"} className="text-[9px]" />
+          {
+            career.facultyContactInfo && (
+              <CustomBadge bgColor="ACCENT_TENTH" label={career.facultyContactInfo} className="text-[9px]" />
+            )
+          }
+        </div>
+      </CardContent>
+    </Card>
+  );
+};

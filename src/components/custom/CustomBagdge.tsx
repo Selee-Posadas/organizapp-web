@@ -29,12 +29,14 @@ interface Props {
   label: string;
   bgColor: ColorsVariantBadge;
   className?: string;
+  icon?: React.ReactNode;
 }
 
 export const CustomBadge: React.FC<Props> = ({
   label,
   bgColor,
   className = "",
+  icon
 }) => {
   const bgClass = BADGE_COLOR_VARIANTS[bgColor] ?? BADGE_COLOR_VARIANTS.ACCENT_PRIMARY;
 
@@ -42,7 +44,7 @@ export const CustomBadge: React.FC<Props> = ({
     <span
       className={`px-2 py-0.5 uppercase font-black shrink-0 border-2 border-black text-[var(--color-text)] ${bgClass} ${className}`}
     >
-      {label}
+      {icon} {label}
     </span>
   );
 };

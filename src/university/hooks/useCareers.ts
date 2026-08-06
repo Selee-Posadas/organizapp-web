@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { organizApi } from "@/api/organizapi";
-import { createUpdateCareerAction } from "../actions/career.action";
+import { createUpdateCareerAction, deleteCareerAction } from "../actions/career.action";
 import { toast } from "sonner";
 
 export const useCareers = () => {
@@ -25,6 +25,25 @@ export const useCareerMutation = () => {
     },
     onError: (error) => {
       toast.error(error.message || "Error al guardar la carrera");
+    }
+  });
+};
+
+export const useCareerDeleteMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (careerId: string) => deleteCareerAction(careerId),
+    onSuccess: (success) => {
+      if (success) {
+        queryClient.invalidateQueries({ queryKey: ['careers'] });
+        toast.success("Carrera eliminada correctamente");
+      } else {
+        toast.error("No se pudo eliminar la carrera");
+      }
+    },
+    onError: () => {
+      toast.error("Error al eliminar la carrera");
     }
   });
 };
