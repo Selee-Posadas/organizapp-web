@@ -40,11 +40,7 @@ const CareersPage = lazy(() =>
     default: m.CareersPage,
   })),
 );
-const CareerDetailPage = lazy(() =>
-  import("./university/pages/careers/CareerDetailPage").then((m) => ({
-    default: m.CareerDetailPage,
-  })),
-);
+
 const CareerPlanPage = lazy(() =>
   import("./university/pages/careers/CareerPlanPage").then((m) => ({
     default: m.CareerPlanPage,
@@ -162,10 +158,6 @@ export const appRouter = createBrowserRouter([
                   {
                     index: true,
                     element: withSuspense(<CareersPage />),
-                  },
-                  {
-                    path: ":careerId",
-                    element: withSuspense(<CareerDetailPage />),
                   },
                   {
                     path: ":careerId/plan",

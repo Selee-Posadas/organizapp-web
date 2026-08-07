@@ -24,14 +24,15 @@ export const TasksWidget: React.FC<Props> = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [taskToEdit, setTaskToEdit] = useState<Task | null>(null);
 
+  // 1. Traemos TODAS las categorías del módulo universitario
   const { data: categories = [], isLoading: loadingCategories } =
     useCategories("UNIVERSITY");
-  const universityCategory =
-    categories.find((c) => c.type === "UNIVERSITY") || categories[0];
+  
+  // Guardamos la primera como "default" por si necesitamos asignarla rápido
+  const defaultUniversityCategory = categories.length > 0 ? categories[0] : null;
 
-  const { data: allTasks = [], isLoading: loadingTasks } = useTasks(
-    universityCategory ? { categoryId: universityCategory.id } : {}
-  );
+  // 2. Traemos las tareas SIN filtro restrictivo al backend
+  const { data: allTasks = [], isLoading: loadingTasks } = useTasks();
   const { data: enrollments = [] } = useEnrollments({ withDetails: true });
 
   const {
@@ -43,11 +44,16 @@ export const TasksWidget: React.FC<Props> = () => {
     isUpdating,
   } = useTask();
 
-  const universityTasks = allTasks.filter(
-    (t) =>
-      (universityCategory && t.categoryId === universityCategory.id) ||
-      t.enrollmentId !== null
-  );
+  // 3. 🧠 EL FILTRO INTELIGENTE LOCAL
+  const universityTasks = allTasks.filter((t) => {
+    // Es tarea universitaria si tiene una materia asignada...
+    const hasEnrollment = t.enrollmentId !== null && t.enrollmentId !== undefined;
+    // ...O si su categoría es una de las del módulo "UNIVERSITY"
+    const isUniversityCategory = categories.some(c => c.id === t.categoryId);
+    console.log('isUniversityCategory', isUniversityCategory);
+    
+    return hasEnrollment || isUniversityCategory;
+  });
 
   const sortedTasks = [...universityTasks].sort((a, b) => {
     const aCompleted = a.status === "COMPLETED" || a.status === "DONE";
@@ -90,9 +96,9 @@ export const TasksWidget: React.FC<Props> = () => {
           title: data.title,
           description: data.description || undefined,
           priority: data.priority,
-          dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : undefined,
+          dueDate: data.dueDate ? new Date(data.dueDate): undefined,
           enrollmentId: data.enrollmentId || undefined,
-          categoryId: data.categoryId || universityCategory?.id || undefined,
+          categoryId: data.categoryId || defaultUniversityCategory?.id || undefined,
         });
         toast.success("Tarea universitaria actualizada");
       } else {
@@ -101,9 +107,9 @@ export const TasksWidget: React.FC<Props> = () => {
           description: data.description || undefined,
           priority: data.priority,
           energyRequired: "MEDIUM",
-          dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : undefined,
+          dueDate: data.dueDate ? new Date(data.dueDate) : undefined,
           enrollmentId: data.enrollmentId || undefined,
-          categoryId: data.categoryId || universityCategory?.id || undefined,
+          categoryId: data.categoryId || defaultUniversityCategory?.id || undefined,
         });
         toast.success("Tarea universitaria creada");
       }
@@ -128,7 +134,7 @@ export const TasksWidget: React.FC<Props> = () => {
             type="button"
             onClick={handleCreateClick}
             title="Crear Tarea Universitaria"
-            className="w-6 h-6 bg-(--accent-mint) border-2 border-black font-black text-xs flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
+            className="w-6 h-6 bg-[var(--accent-mint)] border-2 border-black font-black text-xs flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
           </button>
@@ -137,7 +143,7 @@ export const TasksWidget: React.FC<Props> = () => {
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            navigate("/university/evaluations");
+            navigate("/planning/tasks");
           }}
           className="text-[10px] font-black border-2 border-black px-2 py-0.5 hover:bg-black hover:text-white transition-colors cursor-pointer"
         >
@@ -173,8 +179,9 @@ export const TasksWidget: React.FC<Props> = () => {
         onSubmit={handleQuickTaskSubmit}
         isPending={isCreating || isUpdating}
         taskToEdit={taskToEdit}
-        defaultCategoryId={universityCategory?.id}
+        defaultCategoryId={defaultUniversityCategory?.id}
         enrollments={enrollments}
+        categories={categories} 
       />
     </div>
   );

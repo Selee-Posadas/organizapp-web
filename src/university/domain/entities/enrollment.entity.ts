@@ -1,3 +1,5 @@
+import type { Schedule } from "./schedule.entity";
+
 export type EnrollmentStatus =
   | "ENROLLED"
   | "STUDYING"
@@ -13,11 +15,15 @@ export class Enrollment {
   public subjectId: string;
   public status: EnrollmentStatus;
   public academicYear: number;
+  public subjectLevel?: number;
   public finalGrade?: number | null;
   public createdAt?: Date;
 
-  public subjectName?: string; 
+  public subjectName?: string;
   public careerName?: string;
+  public statusLabel?: string;
+  public colorTag?: string;
+  public schedules: Schedule[] = [];
   public prerequisites: { id: string; name: string }[] = []
 
   constructor(
@@ -26,11 +32,15 @@ export class Enrollment {
     subjectId: string,
     status: EnrollmentStatus,
     academicYear: number,
+    subjectLevel: number,
     finalGrade?: number | null,
     createdAt?: Date,
 
     subjectName?: string,
     careerName?: string,
+    statusLabel?: string,
+    colorTag?: string,
+    schedules: Schedule[] = [],
     prerequisites: { id: string; name: string }[] = []
   ) {
 
@@ -39,12 +49,15 @@ export class Enrollment {
     this.subjectId = subjectId;
     this.status = status;
     this.academicYear = academicYear;
+    this.subjectLevel = subjectLevel;
     this.finalGrade = finalGrade;
     this.createdAt = createdAt;
-    
+
     this.subjectName = subjectName;
     this.careerName = careerName;
-
+    this.statusLabel = statusLabel;
+    this.colorTag = colorTag;
+    this.schedules = schedules;
     this.prerequisites = prerequisites;
 
     this.validateGrade();

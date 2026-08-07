@@ -61,7 +61,7 @@ export const CustomFilter = ({ ...filterProps }: CustomFilterProps) => {
 
             {/* Sección Inferior: Pills y Select (Solo se muestra si al menos uno tiene datos) */}
             {(hasPills || hasSelect) && (
-                <div className="flex flex-col sm:flex-row gap-4 pt-3 border-t-2 border-black/10 items-start sm:items-center justify-between">
+                <div className="flex flex-col sm:flex-row gap-4 pt-3  items-start sm:items-center justify-between">
                     {/* Pills / Buttons */}
                     {hasPills && (
                         <div className="flex flex-wrap items-center gap-2">

@@ -33,6 +33,7 @@ interface UniversityState {
   isDeleteResourceOpen: boolean;
   deleteResourceId: string | null;
   selectedResourceId: string | null;
+  isDetailResourceOpen: boolean;
 
   isNewEvaluationOpen: boolean;
   isEditEvaluationOpen: boolean;
@@ -77,6 +78,8 @@ interface UniversityState {
   openDeleteResource: (id: string) => void;
   closeDeleteResource: () => void;
   setSelectedResourceId: (id: string | null) => void;
+  openDetailResource: (id: string) => void;
+  closeDetailResource: () => void;
 
   setSelectedEvaluationId: (id: string | null) => void;
   openNewEvaluation: () => void;
@@ -119,6 +122,7 @@ export const useUniversityStore = create<UniversityState>((set) => ({
   isDeleteResourceOpen: false,
   deleteResourceId: null,
   selectedResourceId: null,
+  isDetailResourceOpen: false,
 
   isNewEvaluationOpen: false,
   isEditEvaluationOpen: false,
@@ -163,6 +167,8 @@ export const useUniversityStore = create<UniversityState>((set) => ({
   openDeleteResource: (id) => set({ isDeleteResourceOpen: true, deleteResourceId: id }),
   closeDeleteResource: () => set({ isDeleteResourceOpen: false, deleteResourceId: null }),
   setSelectedResourceId(id) {set({ selectedResourceId: id })},
+  openDetailResource: (id) => set({ isDetailResourceOpen: true, selectedResourceId: id }),
+  closeDetailResource: () => set({ isDetailResourceOpen: false, selectedResourceId: null }),
 
   setSelectedEvaluationId(id) {set({ selectedEvaluationId: id })},
   openNewEvaluation: () => set({ isNewEvaluationOpen: true }),

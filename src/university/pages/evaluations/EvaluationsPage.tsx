@@ -1,220 +1,130 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useSearchParams } from "react-router";
-import { Search, Plus } from "lucide-react";
+import { Plus, Filter } from "lucide-react";
 import { CustomHeader } from "@/components/custom/CustomHeader";
 import CustomSpinner from "@/components/custom/CustomSpinner";
 import { BrutalInput } from "@/components/custom/BrutalInput";
 import { useUniversityStore } from "@/university/store/useUniversityStore";
-import { useEnrollments } from "@/university/hooks/useEnrollments";
-import { useCareers } from "@/university/hooks/useCareers";
-import type { Career } from "@/university/domain/entities/career.entity";
 import { useEvaluations } from "@/university/hooks/useEvaluations";
 import { EvaluationCard } from "./components/EvaluationCard";
-import { NewEvaluationModal } from "./components/NewEvaluationModal";
-import { EditEvaluationModal } from "./components/EditEvaluationModal";
+import { EvaluationModal } from "./components/EvaluationModal";
 import { DeleteEvaluationModal } from "./components/DeleteEvaluationModal";
 
 export const EvaluationsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { openNewEvaluation, openEditEvaluation, openDeleteEvaluation } =
-    useUniversityStore();
+  const { openNewEvaluation, openEditEvaluation, openDeleteEvaluation } = useUniversityStore();
 
-  const currentCareerId = searchParams.get("careerId") || "ALL";
   const currentType = searchParams.get("type") || "ALL";
-  const currentEnrollmentId = searchParams.get("enrollmentId") || "all";
+  const currentStatus = searchParams.get("status") || "ALL";
   const currentName = searchParams.get("name") || "";
 
   const [searchTerm, setSearchTerm] = useState(currentName);
-  const { data: careers = [] } = useCareers();
-  const { data: enrollments = [] } = useEnrollments({ withDetails: true });
-  const {
-    evaluations = [],
-    meta = { totalItems: 0, totalPages: 1, currentPage: 1, limit: 10 },
-    isLoading,
-  } = useEvaluations();
 
-  const availableEnrollments = useMemo(() => {
-    if (currentCareerId === "ALL" || currentCareerId === "all") {
-      return enrollments;
-    }
-    const career = careers.find((c: Career) => c.id === currentCareerId);
-    if (!career) return enrollments;
-    return enrollments.filter((e) => e.careerName === career.name);
-  }, [enrollments, careers, currentCareerId]);
+  const { data, isLoading } = useEvaluations({
+    type: currentType,
+    status: currentStatus,
+  });
 
+  const evaluations = data;
 
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      const currentNameParam = searchParams.get("name") || "";
-      if (currentNameParam !== searchTerm) {
-        const newParams = new URLSearchParams(searchParams);
-        if (searchTerm) {
-          newParams.set("name", searchTerm);
-        } else {
-          newParams.delete("name");
-        }
-      }
-    }, 300);
+  const filteredEvaluations = useMemo(() => {
+    if (!searchTerm) return evaluations;
+    const lowerTerm = searchTerm.toLowerCase();
+    return evaluations.filter(
+      (ev) =>
+        ev.subjectName?.toLowerCase().includes(lowerTerm) ||
+        ev.topics?.toLowerCase().includes(lowerTerm)
+    );
+  }, [evaluations, searchTerm]);
 
-    return () => clearTimeout(timeoutId);
-  }, [searchTerm, searchParams, setSearchParams]);
-
-  const handleSelectCareer = (careerId: string) => {
-    const newParams = new URLSearchParams(searchParams);
-    newParams.delete("enrollmentId");
-    if (careerId === "ALL" || careerId === "all") {
-      newParams.delete("careerId");
+   const handleFilterChange = (key: string, value: string) => {
+    if (value === "ALL" || value === "") {
+      searchParams.delete(key);
     } else {
-      newParams.set("careerId", careerId);
+      searchParams.set(key, value);
     }
-    setSearchParams(newParams);
+    setSearchParams(searchParams);
   };
-
-  const handleSelectType = (typeId: string) => {
-    const newParams = new URLSearchParams(searchParams);
-    if (typeId === "ALL" || typeId === "all") {
-      newParams.delete("type");
-    } else {
-      newParams.set("type", typeId);
-    }
-    setSearchParams(newParams);
-  };
-
-  const handleSelectSubject = (enrollmentId: string) => {
-    const newParams = new URLSearchParams(searchParams);
-    newParams.delete("page");
-    if (enrollmentId === "all" || enrollmentId === "ALL") {
-      newParams.delete("enrollmentId");
-    } else {
-      newParams.set("enrollmentId", enrollmentId);
-    }
-    setSearchParams(newParams);
-  };
-
-  const handleResetAllFilters = () => {
-    setSearchTerm("");
-    setSearchParams(new URLSearchParams());
-  };
-
 
   return (
-    <div className="space-y-6 pb-12 bg-[var(--color-bg)] min-h-screen text-black">
+    <div className="p-4 sm:p-6 md:p-8 space-y-8 bg-[var(--color-bg)] text-[var(--color-text)] min-h-screen">
       <CustomHeader
-        title="Fechas importantes"
-        description="Administra tus fechas importantes de examen y entrega de trabajos"
-        colorHeader="accent-quarter"
-        icon={<Plus size={16} />}
+        title="Fechas Importantes"
+        description="Gestioná tus exámenes parciales, finales y entregas de trabajos prácticos."
+        colorHeader="accent-primary"
+        icon={<Plus className="w-5 h-5" />}
         buttonAction={openNewEvaluation}
-        colorButton="accent-secondary"
+        colorButton="accent-mint"
+        sizeButton={12}
       />
 
-      <div className="px-6 md:px-12 space-y-6">
-        <div className="space-y-4">
-          <BrutalInput
-            placeholder="Buscar examenes por nombre..."
-            icon={Search}
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            containerClassName="mb-0 max-w-lg pb-4 pt-6"
-          />
-
-          {!isLoading && (
-            <div className="bg-(--color-bg) border-4 border-black p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-xl space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-black/10 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="font-black uppercase tracking-wider text-xs bg-(--accent-mint) px-2.5 py-1 border-2 border-black rounded shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                    Filtros
-                  </span>
-                  <span className="text-xs font-bold opacity-75">
-                    Filtra por carrera, materia o tipo de examen
-                  </span>
-                </div>
-                {(currentCareerId !== "ALL" ||
-                  currentEnrollmentId !== "all" ||
-                  currentType !== "ALL" ||
-                  searchTerm !== "") && (
-                  <button
-                    onClick={handleResetAllFilters}
-                    className="text-xs font-black uppercase px-3 py-1.5 bg-white hover:bg-(--accent-quarter) border-2 border-black rounded shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all cursor-pointer"
-                  >
-                    Limpiar Filtros (Ver Todos)
-                  </button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-black/80 block">
-                    1. Carrera
-                  </label>
-                  <select
-                    value={currentCareerId}
-                    onChange={(e) => handleSelectCareer(e.target.value)}
-                    className="w-full bg-white border-2 border-black p-2.5 rounded font-bold text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] outline-none cursor-pointer hover:bg-black/5 transition-colors"
-                  >
-                    <option value="ALL">🎓 Todas las Carreras</option>
-                    {careers.map((c: Career) => (
-                      <option key={c.id} value={c.id}>
-
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-black/80 block">
-                    2. Materia
-                  </label>
-                  <select
-                    value={currentEnrollmentId}
-                    onChange={(e) => handleSelectSubject(e.target.value)}
-                    className="w-full bg-white border-2 border-black p-2.5 rounded font-bold text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] outline-none cursor-pointer hover:bg-black/5 transition-colors"
-                  >
-                    <option value="all">📚 Todas las Materias</option>
-                    {availableEnrollments.map((e) => (
-                      <option key={e.id} value={e.id}>
-                        {e.subjectName || "Materia"}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-black/80 block">
-                    3. Tipo de Examen
-                  </label>
-                  <select
-                    value={currentType}
-                    onChange={(e) => handleSelectType(e.target.value)}
-                    className="w-full bg-white border-2 border-black p-2.5 rounded font-bold text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] outline-none cursor-pointer hover:bg-black/5 transition-colors"
-                  >
-                    <option value="ALL"> Todos los Tipos</option>
-                    <option value="PARTIAL"> Examen Parcial</option>
-                    <option value="TP"> Trabajo Práctico</option>
-                    <option value="FINAL"> Examen Final</option>
-                    <option value="PROJECT"> Proyecto</option>
-                    <option value="CHALLENGE"> Desafío</option>
-                  </select>
-                </div>
-              </div>
+      <div className="space-y-6">
+        
+        {/* 🎛️ BARRA DE FILTROS RESTAURADA */}
+        <section className="flex flex-col md:flex-row gap-4 p-4 bg-white border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <div className="flex items-center gap-2 md:border-r-4 md:border-black md:pr-4">
+            <Filter className="w-5 h-5 text-black" />
+            <span className="font-black uppercase text-xs">Filtros</span>
+          </div>
+          
+          <div className="flex-1 flex flex-col sm:flex-row gap-3">
+            {/* Input de Búsqueda */}
+            <div className="flex-1">
+              <BrutalInput
+                placeholder="Buscar por materia o tema..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                // Actualiza la URL cuando terminás de escribir y sacás el foco
+                onBlur={() => handleFilterChange("name", searchTerm)} 
+              />
             </div>
-          )}
-        </div>
 
+            {/* Select de Tipo */}
+            <select
+              value={currentType}
+              onChange={(e) => handleFilterChange("type", e.target.value)}
+              className="border-3 border-black p-2.5 font-bold text-xs uppercase bg-amber-50 outline-none cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
+            >
+              <option value="ALL">Cualquier Tipo</option>
+              <option value="PARTIAL">Parciales</option>
+              <option value="FINAL">Finales</option>
+              <option value="TP">Trabajos Prácticos</option>
+              <option value="PROJECT">Proyectos</option>
+              <option value="CHALLENGE">Desafíos</option>
+            </select>
+
+            {/* Select de Estado */}
+            <select
+              value={currentStatus}
+              onChange={(e) => handleFilterChange("status", e.target.value)}
+              className="border-3 border-black p-2.5 font-bold text-xs uppercase bg-sky-50 outline-none cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
+            >
+              <option value="ALL">Cualquier Estado</option>
+              <option value="PENDING">⏳ Pendientes</option>
+              <option value="PASSED">✅ Aprobados</option>
+              <option value="FAILED">❌ Desaprobados</option>
+            </select>
+          </div>
+        </section>
+
+        {/* 📋 GRILLA DE EVALUACIONES */}
         {isLoading ? (
-          <CustomSpinner />
-        ) : evaluations.length === 0 ? (
-          <div className="border-4 border-black p-8 bg-white text-center shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] max-w-lg">
-            <p className="font-black uppercase text-xl">Sin Fechas importantes</p>
-            <p className="text-xs font-bold mt-1 opacity-60">
-              No se encontraron fechas de examen con ese criterio de búsqueda.
+          <div className="py-20 flex justify-center"><CustomSpinner /></div>
+        ) : filteredEvaluations.length === 0 ? (
+          <div className="border-4 border-black p-8 bg-white text-center shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] max-w-lg mx-auto mt-10">
+            <div className="w-12 h-12 bg-amber-100 border-3 border-black mx-auto flex items-center justify-center mb-4">
+              <Filter className="w-6 h-6 text-black" />
+            </div>
+            <p className="font-black uppercase text-xl text-black">Sin resultados</p>
+            <p className="text-xs font-bold mt-2 opacity-60">
+              No hay evaluaciones programadas que coincidan con estos filtros.
             </p>
           </div>
         ) : (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {evaluations.map((evaluation) => (
+          <div className="space-y-6 pt-2 pb-16">
+            {/* 🌟 LA GRILLA FLUIDA QUE NO SE APLASTA */}
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-6">
+              {filteredEvaluations.map((evaluation) => (
                 <EvaluationCard
                   key={evaluation.id}
                   evaluation={evaluation}
@@ -227,12 +137,8 @@ export const EvaluationsPage = () => {
         )}
       </div>
 
-
-      <NewEvaluationModal />
-      <EditEvaluationModal />
+      <EvaluationModal />
       <DeleteEvaluationModal />
     </div>
   );
 };
-
-export { EvaluationsPage as EvaluationPage };

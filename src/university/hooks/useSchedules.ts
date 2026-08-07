@@ -1,6 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getTodaySchedulesAction } from "../actions/schedules.actions";
-import { getSchedulesAction } from "../actions/schedule.action";
+import { createUpdateScheduleAction, deleteScheduleAction, getSchedulesAction } from "../actions/schedule.action";
+import { toast } from "sonner";
 
 export const useSchedules = () => {
   return useQuery({
@@ -15,5 +16,27 @@ export const useTodaySchedules = () => {
     queryKey: ['schedules', 'today'],
     queryFn: () => getTodaySchedulesAction(),
     staleTime: 1000 * 60 * 10, 
+  });
+};
+
+export const useScheduleMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createUpdateScheduleAction,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['enrollments'] }); // Refresca las materias
+      toast.success("Horario guardado");
+    }
+  });
+};
+
+export const useDeleteScheduleMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteScheduleAction,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['enrollments'] });
+      toast.success("Horario eliminado");
+    }
   });
 };

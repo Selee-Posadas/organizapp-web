@@ -1,7 +1,10 @@
+import type { ScheduleDetailsResponse } from "./schedule-details-response.interface";
+
 export interface EnrollmentResponse {
   id: string;
   status: string;
   year?: number;
+  subjectLevel?: number;
   academicYear?: number;
   subjectId?: string;
   finalGrade?: number | null;
@@ -10,6 +13,7 @@ export interface EnrollmentResponse {
   careerId?: string | null;
   colorTag?: string;
   statusLabel?: string;
-  prerequisites?: { id: string; name: string }[];
   createdAt?: string;
+  schedules?: ScheduleDetailsResponse[];
+  prerequisites?: { id: string; name: string }[];
 }

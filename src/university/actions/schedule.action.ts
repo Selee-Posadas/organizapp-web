@@ -11,3 +11,13 @@ export const getSchedulesAction = async (): Promise<Schedule[]> => {
         return [];
     }
 };
+
+export const createUpdateScheduleAction = async (schedule: Partial<Schedule>): Promise<Schedule> => {
+    const { data } = await organizApi.post<Schedule>('/university/schedule', schedule);
+    return data;
+};
+
+export const deleteScheduleAction = async (id: string): Promise<boolean> => {
+    await organizApi.delete(`/university/schedule/${id}`);
+    return true;
+};

@@ -14,10 +14,11 @@ import { EditResourceModal } from "./EditResourceModal";
 import { DeleteResourceModal } from "./DeleteResourceModal";
 import { UniversityPagination } from "@/university/components/UniversityPagination";
 import type { Career } from "@/university/domain/entities/career.entity";
+import { ResourceDetailSheet } from "./components/ResourceDetailSheet";
 
 export const ResourcesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { openNewResource, openEditResource, openDeleteResource } =
+  const { openNewResource, openEditResource, openDeleteResource, openDetailResource } =
     useUniversityStore();
 
   const currentCareerId = searchParams.get("careerId") || "ALL";
@@ -226,12 +227,12 @@ export const ResourcesPage = () => {
           </div>
         ) : (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-6">
               {resources.map((resource) => (
                 <ResourceCard
                   key={resource.id}
                   resource={resource}
-                  onClick={() => openEditResource(resource.id)}
+                  onClick={() => openDetailResource(resource.id)}
                   onDelete={() => openDeleteResource(resource.id)}
                   onToggleRead={() =>
                     toggleReadResource({
@@ -251,8 +252,7 @@ export const ResourcesPage = () => {
           </div>
         )}
       </div>
-
-
+      <ResourceDetailSheet />
       <NewResourceModal />
       <EditResourceModal />
       <DeleteResourceModal />
