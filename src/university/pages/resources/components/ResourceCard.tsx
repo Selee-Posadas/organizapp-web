@@ -32,7 +32,7 @@ export const ResourceCard = ({
   return (
     <Card
       onClick={onClick}
-      className={`overflow-hidden transition-all hover:-translate-y-1 cursor-pointer border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] bg-white relative flex flex-col justify-between ${className}`}
+      className={`overflow-hidden transition-all hover:-translate-y-1 cursor-pointer border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] bg-white relative flex flex-col justify-between rounded-none ${className}`}
     >
       <CardContent className="p-5 space-y-4">
         <div className="flex items-center justify-between gap-2">

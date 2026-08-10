@@ -15,7 +15,7 @@ export const ContactCard = ({ contact, className = "", onClick, onDelete }: Prop
   return (
     <Card
       onClick={onClick}
-      className={`overflow-hidden transition-all hover:-translate-y-1 cursor-pointer border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] bg-white relative ${className}`}
+      className={`overflow-hidden transition-all hover:-translate-y-1 cursor-pointer border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] bg-white relative rounded-none ${className}`}
     >
       <CardContent className="p-5 flex items-start gap-4">
         <div className="w-14 h-14 bg-(--accent-primary) border-4 border-black font-black text-2xl flex items-center justify-center text-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] flex-shrink-0">

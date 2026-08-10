@@ -9,6 +9,11 @@ interface TaskState {
   isEditTaskOpen: boolean;
   isDeleteTaskOpen: boolean;
 
+  preselectedGoalId: string | null;
+  isNewTaskOpen: boolean;
+  openNewTask: (goalId?: string) => void;
+  closeNewTask: () => void;
+
   setSelectedTaskId: (id: string | null) => void;
  
   setEditingTaskId: (id: string | null) => void;
@@ -34,6 +39,11 @@ export const useTaskStore = create<TaskState>((set) => ({
   isEditTaskOpen: false,
   isDeleteTaskOpen: false,
   isTaskDetailOpen: false,
+
+  preselectedGoalId: null,
+  isNewTaskOpen: false,
+  openNewTask: (goalId?: string) => set({ isNewTaskOpen: true, preselectedGoalId: goalId || null }),
+  closeNewTask: () => set({ isNewTaskOpen: false, preselectedGoalId: null }),
 
   setSelectedTaskId: (id) => set({ selectedTaskId: id }),
   setEditingTaskId: (id) => set({ editingTaskId: id }),

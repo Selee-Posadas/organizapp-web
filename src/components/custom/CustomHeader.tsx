@@ -8,6 +8,7 @@ interface Props {
   buttonAction?: () => void;
   colorButton?: string;
   sizeButton?: number;
+  
 }
 
 export const CustomHeader = ({

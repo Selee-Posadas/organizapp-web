@@ -6,12 +6,14 @@ interface GoalState{
     isEditGoalOpen: boolean;
     isDeleteGoalOpen: boolean;
     deleteGoalId: string | null;
+
     setSelectedGoalId: (id: string | null) => void;
     setEditingGoalId: (id: string | null) => void;
     openEditGoal: (id: string) => void;
     closeEditGoal: () => void;
     openDeleteGoal: (id: string) => void;
     closeDeleteGoal: () => void;
+
 }
 
 export const useGoalStore = create<GoalState>((set) => ({

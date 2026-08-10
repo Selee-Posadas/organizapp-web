@@ -4,7 +4,7 @@ import { type GoalResponse } from "@/goals/infrastructure/interfaces/goal-respon
 import { toast } from "sonner";
 import { GoalAdapter } from "../infrastructure/adapters/goal.adapter";
 
-export const createGoalAction = async (goal: Goal): Promise<Goal> => {
+export const createGoalAction = async (goal: Partial<Goal>): Promise<Goal> => {
   try {
     const { data } = await organizApi.post<GoalResponse>("/goals", goal);
     return GoalAdapter.toDomain(data);

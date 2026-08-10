@@ -21,14 +21,12 @@ export const CareerCard = ({ career, onEdit, onDelete, onClick }: Props) => {
 
   return (
     <Card
-      className="group relative border-4 border-black p-6 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 hover:shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] transition-all flex flex-col justify-between"
+      className="group relative border-4 border-black p-6 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 hover:shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] transition-all flex flex-col justify-between rounded-none"
       onClick={handleCardClick}
     >
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <div className="p-3 bg-[var(--accent-primary)] border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] rounded-2xl">
-            <GraduationCap size={24} className="text-black" />
-          </div>
+        <div className="flex items-center justify-end">
+
 
           <div className="flex items-center gap-2">
             <Button
@@ -39,7 +37,7 @@ export const CareerCard = ({ career, onEdit, onDelete, onClick }: Props) => {
               className="bg-[var(--accent-tertiary)] border-2 border-black p-2 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:-translate-y-1 rounded-none"
               title="Editar carrera"
             >
-              <Pencil size={9}/>
+              <Pencil size={9} />
             </Button>
 
             {onDelete && (
@@ -58,19 +56,25 @@ export const CareerCard = ({ career, onEdit, onDelete, onClick }: Props) => {
           </div>
         </div>
       </CardHeader>
-      <CardContent className="p-0 m-0 space-y-8">
-        <h3 className="pt-2 text-2xl font-black uppercase leading-tight text-black">
-          {career.name}
-        </h3>
+      <CardContent className="p-0 m-0 space-y-3 flex gap-3">
+        <div className="mt-6 p-4 bg-[var(--accent-primary)] border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+          <GraduationCap size={30} className="text-black" />
+        </div>
 
-        <div className="mt-2 flex flex-wrap gap-2">
-          <CustomBadge bgColor="ACCENT_NINTH" label={career.type} className="text-[9px]" />
-          <CustomBadge bgColor="ACCENT_SIXTH" label={career.institution || "Sin institucion"} className="text-[9px]" />
-          {
-            career.facultyContactInfo && (
-              <CustomBadge bgColor="ACCENT_TENTH" label={career.facultyContactInfo} className="text-[9px]" />
-            )
-          }
+
+        <div className="mt-2 flex flex-col gap-2">
+          <h3 className="pt-2 text-2xl font-black uppercase leading-tight text-black">
+            {career.name}
+          </h3>
+          <div className="flex gap-2 flex-wrap">
+            <CustomBadge bgColor="ACCENT_NINTH" label={career.type} className="text-[9px]" />
+            <CustomBadge bgColor="ACCENT_SIXTH" label={career.institution || "Sin institucion"} className="text-[9px]" />
+            {
+              career.facultyContactInfo && (
+                <CustomBadge bgColor="ACCENT_TENTH" label={career.facultyContactInfo} className="text-[9px]" />
+              )
+            }
+          </div>
         </div>
       </CardContent>
     </Card>

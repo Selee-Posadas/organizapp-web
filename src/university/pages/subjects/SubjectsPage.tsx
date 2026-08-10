@@ -106,7 +106,7 @@ export const SubjectsPage: React.FC = () => {
         years={levelsAvailable}
         selectedYear={activeLevel}
         onSelect={setSelectedLevel}
-        className="mt-6"
+        className="mt-8 mb-1"
       />
 
       <main className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2 pb-16">

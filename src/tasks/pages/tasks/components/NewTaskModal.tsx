@@ -27,7 +27,7 @@ export interface NewTaskFormData {
 }
 
 export const NewTaskModal: React.FC = () => {
-  const { isCreateTaskOpen, closeCreateTask } = useTaskStore();
+  const { isCreateTaskOpen, closeCreateTask, isNewTaskOpen, closeNewTask, preselectedGoalId } = useTaskStore();
   const { createTask, isCreating } = useTask();
   const { data: goals = [] } = useGoals();
   const { data: categories = [] } = useCategories();
@@ -48,7 +48,7 @@ export const NewTaskModal: React.FC = () => {
       startTime: "",
       endTime: "",
       categoryId: "",
-      goalId: "",
+      goalId: preselectedGoalId || "",
       enrollmentId: "",
     },
   });

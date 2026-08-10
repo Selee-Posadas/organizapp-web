@@ -51,39 +51,21 @@ const SchedulesPage = lazy(() =>
     default: m.SchedulesPage,
   })),
 );
-const ScheduleDetailPage = lazy(() =>
-  import("./university/pages/schedule/ScheduleDetailPage").then((m) => ({
-    default: m.ScheduleDetailPage,
-  })),
-);
 const EvaluationsPage = lazy(() =>
   import("./university/pages/evaluations/EvaluationsPage").then((m) => ({
     default: m.EvaluationsPage,
   })),
 );
-const EvaluationDetailPage = lazy(() =>
-  import("./university/pages/evaluations/EvaluationDetailPage").then((m) => ({
-    default: m.EvaluationDetailPage,
-  })),
-);
+
 const ContactsPage = lazy(() =>
   import("./university/pages/contacts/ContactsPage").then((m) => ({
     default: m.ContactsPage,
   })),
 );
-const ContactDetailPage = lazy(() =>
-  import("./university/pages/contacts/ContactDetailPage").then((m) => ({
-    default: m.ContactDetailPage,
-  })),
-);
+
 const ResourcesPage = lazy(() =>
   import("./university/pages/resources/ResourcesPage").then((m) => ({
     default: m.ResourcesPage,
-  })),
-);
-const ResourceDetailPage = lazy(() =>
-  import("./university/pages/resources/ResourceDetailPage").then((m) => ({
-    default: m.ResourceDetailPage,
   })),
 );
 
@@ -93,11 +75,7 @@ const PlanningLayout = lazy(() =>
   })),
 );
 
-const PlanningPage = lazy(() =>
-  import("./tasks/pages/home/HomePlannig").then((m) => ({
-    default: m.HomePlanning,
-  })),
-);
+const PlanningPage = lazy(() => import("./tasks/pages/home/HomePlannig"));
 
 const TasksPage = lazy(() =>
   import("./tasks/pages/tasks/TasksPage").then((m) => ({
@@ -108,6 +86,18 @@ const TasksPage = lazy(() =>
 const GoalsPage = lazy(() =>
   import("./goals/pages/GoalsPage").then((m) => ({
     default: m.GoalsPage,
+  })),
+);
+
+const HabitsPage = lazy(() =>
+  import("./habits/pages/HabitsPage").then((m) => ({
+    default: m.HabitsPage,
+  })),
+);
+
+const CalendarPage = lazy(() =>
+  import("./tasks/pages/calendar/CalendarPage").then((m) => ({
+    default: m.CalendarPage,
   })),
 );
 
@@ -181,10 +171,6 @@ export const appRouter = createBrowserRouter([
                     index: true,
                     element: withSuspense(<SchedulesPage />),
                   },
-                  {
-                    path: ":scheduleId",
-                    element: withSuspense(<ScheduleDetailPage />),
-                  },
                 ],
               },
               {
@@ -193,10 +179,6 @@ export const appRouter = createBrowserRouter([
                   {
                     index: true,
                     element: withSuspense(<EvaluationsPage />),
-                  },
-                  {
-                    path: ":evaluationId",
-                    element: withSuspense(<EvaluationDetailPage />),
                   },
                 ],
               },
@@ -207,10 +189,6 @@ export const appRouter = createBrowserRouter([
                     index: true,
                     element: withSuspense(<ResourcesPage />),
                   },
-                  {
-                    path: ":resourceId",
-                    element: withSuspense(<ResourceDetailPage />),
-                  },
                 ],
               },
               {
@@ -219,10 +197,6 @@ export const appRouter = createBrowserRouter([
                   {
                     index: true,
                     element: withSuspense(<ContactsPage />),
-                  },
-                  {
-                    path: ":contactId",
-                    element: withSuspense(<ContactDetailPage />),
                   },
                 ],
               },
@@ -254,7 +228,24 @@ export const appRouter = createBrowserRouter([
                   },
                 ],
               },
-
+              {
+                path: "habits",
+                children: [
+                  {
+                    index: true,
+                    element: withSuspense(<HabitsPage />),
+                  },
+                ],
+              },
+              {
+                path: "calendar",
+                children: [
+                  {
+                    index: true,
+                    element: withSuspense(<CalendarPage />),
+                  },
+                ],
+              },
             ],
           },
           {
