@@ -77,6 +77,9 @@ export const EditTaskModal: React.FC = () => {
   if (!isEditTaskOpen || !editingTaskId) return null;
 
   const handleFormSubmit = async (data: EditTaskFormData) => {
+
+    const safeDueDate = data.dueDate ? `${data.dueDate}T12:00:00.000Z` : undefined;
+
     try {
       await updateTask({
         id: editingTaskId,
@@ -85,7 +88,7 @@ export const EditTaskModal: React.FC = () => {
           description: data.description?.trim() || null,
           priority: data.priority,
           energyRequired: data.energyRequired,
-          dueDate: data.dueDate ? new Date(data.dueDate) : null,
+          dueDate: safeDueDate as any,
           startTime: data.startTime ? data.startTime : null,
           endTime: data.endTime ? data.endTime : null,
           categoryId: data.categoryId ? data.categoryId : null,

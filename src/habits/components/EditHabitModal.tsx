@@ -15,7 +15,7 @@ interface Props {
   habit: Habit | null;
   isOpen: boolean;
   onClose: () => void;
-  onSave: (id: string, data: Partial<Habit>) => Promise<void>;
+  onSave?: (id: string, data: Partial<Habit>) => Promise<void>;
   isPending?: boolean;
 }
 
@@ -26,7 +26,7 @@ export const EditHabitModal: React.FC<Props> = ({
   onSave,
   isPending = false,
 }) => {
-  const { register, handleSubmit, reset, setValue } = useForm<HabitFormData>();
+  const { register, handleSubmit, setValue } = useForm<HabitFormData>();
 
   useEffect(() => {
     if (habit) {
@@ -40,7 +40,7 @@ export const EditHabitModal: React.FC<Props> = ({
   if (!isOpen || !habit) return null;
 
   const onSubmit = async (data: HabitFormData) => {
-    await onSave(habit.id, {
+    await onSave?.(habit.id, {
       name: data.name,
       description: data.description || undefined,
       category: data.category,

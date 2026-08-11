@@ -22,15 +22,15 @@ export const CustomHeader = ({
 }: Props) => {
   return (
     <header
-      className={`border-b-8 border-black pb-8 bg-(--${colorHeader}) p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-xl flex flex-col gap-2`}
+      className={`border-4 border-black pb-8 bg-(--${colorHeader}) p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-xl flex flex-col gap-2`}
     >
-      <h1 className="text-6xl font-black uppercase italic tracking-tighter leading-none">
+      <h1 className="text-6xl font-black uppercase leading-none">
         {title}
       </h1>
 
       {/* Contenedor del texto y el botón con justify-between e items-end */}
-      <div className="flex items-end justify-between gap-4 w-full">
-        <p className="text-s sm:text-xs font-semibold uppercase italic opacity-80 leading-tight">
+      <div className="flex items-end justify-between gap-4 w-full font-mono">
+        <p className="text-lg sm:text-sm opacity-90">
           {description}
         </p>
 

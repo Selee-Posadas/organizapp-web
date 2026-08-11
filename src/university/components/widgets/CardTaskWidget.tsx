@@ -7,6 +7,7 @@ interface CardTaskWidgetProps {
   onToggle: (id: string, currentStatus: string) => void;
   onEdit?: (task: Task) => void;
   onDelete?: (id: string) => void;
+  onClick?: () => void;
 }
 
 export const CardTaskWidget: React.FC<CardTaskWidgetProps> = ({
@@ -14,6 +15,7 @@ export const CardTaskWidget: React.FC<CardTaskWidgetProps> = ({
   onToggle,
   onEdit,
   onDelete,
+  onClick,
 }) => {
   const isCompleted = task.status === "COMPLETED" || task.status === "DONE";
 
@@ -114,7 +116,7 @@ export const CardTaskWidget: React.FC<CardTaskWidgetProps> = ({
 
   return (
     <div
-      onClick={handleCardClick}
+      onClick={onClick}
       className="flex items-center justify-between gap-3 p-2.5 border-2 border-black bg-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer group"
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -128,9 +130,8 @@ export const CardTaskWidget: React.FC<CardTaskWidgetProps> = ({
         />
         <div className="flex flex-col min-w-0">
           <span
-            className={`text-xs font-black uppercase truncate ${
-              isCompleted ? "line-through opacity-40" : ""
-            }`}
+            className={`text-xs font-black uppercase truncate ${isCompleted ? "line-through opacity-40" : ""
+              }`}
             title={task.title}
           >
             {task.title}

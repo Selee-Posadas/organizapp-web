@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: () => Promise<void>;
+  onConfirm?: () => Promise<void>;
   isPending?: boolean;
 }
 

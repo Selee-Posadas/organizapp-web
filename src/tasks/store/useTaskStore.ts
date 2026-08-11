@@ -11,6 +11,10 @@ interface TaskState {
 
   preselectedGoalId: string | null;
   isNewTaskOpen: boolean;
+
+  selectedDate: string | null;
+  isDateDetailOpen: boolean;
+  
   openNewTask: (goalId?: string) => void;
   closeNewTask: () => void;
 
@@ -29,6 +33,12 @@ interface TaskState {
   openEditTask: (id: string) => void;
   openTaskDetail: (id: string) => void;
   closeTaskDetail: () => void;
+
+  
+  setSelectedDate: (date: string) => void;
+  clearSelectedDate: () => void;
+  openDateDetail: () => void;
+  closeDateDetail: () => void;
 }
 
 export const useTaskStore = create<TaskState>((set) => ({
@@ -42,6 +52,10 @@ export const useTaskStore = create<TaskState>((set) => ({
 
   preselectedGoalId: null,
   isNewTaskOpen: false,
+
+  selectedDate: null,
+  isDateDetailOpen: false,
+
   openNewTask: (goalId?: string) => set({ isNewTaskOpen: true, preselectedGoalId: goalId || null }),
   closeNewTask: () => set({ isNewTaskOpen: false, preselectedGoalId: null }),
 
@@ -59,5 +73,11 @@ export const useTaskStore = create<TaskState>((set) => ({
   setIsTaskDetailOpen: (isOpen) => set({ isTaskDetailOpen: isOpen }),
   openTaskDetail: (id) => set({ isTaskDetailOpen: true, selectedTaskId: id }),
   closeTaskDetail: () => set({ isTaskDetailOpen: false, selectedTaskId: null }),
+  
+  setSelectedDate: (date) => set({ selectedDate: date, isDateDetailOpen: true }),
+  clearSelectedDate: () => set({ selectedDate: null, isDateDetailOpen: false }),
+  
+  openDateDetail: () => set({ isDateDetailOpen: true }),
+  closeDateDetail: () => set({ isDateDetailOpen: false, selectedDate: null }),
   
 }));

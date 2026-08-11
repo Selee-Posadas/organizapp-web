@@ -70,7 +70,6 @@ export const GoalsPage: React.FC = () => {
         </div>
       )}
 
-      {/* MODALES CONECTADOS AL STORE */}
       <GoalModal />
       <DeleteGoalModal
         isOpen={isDeleteGoalOpen}

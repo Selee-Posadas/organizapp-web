@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useSchedules } from "@/university/hooks/useSchedules";
 import { useCareers } from "@/university/hooks/useCareers";
+import { useEnrollments } from "@/university/hooks/useEnrollments"; 
 import { ScheduleGrid } from "./components/ScheduleGrid";
 import CustomSpinner from "@/components/custom/CustomSpinner";
 import type { Schedule } from "@/university/domain/entities/schedule.entity";
@@ -13,59 +14,71 @@ export const SchedulesPage = () => {
 
   const { data: schedules = [], isLoading: loadingSchedules } = useSchedules();
   const { data: careers = [], isLoading: loadingCareers } = useCareers();
+  
+  // 2. Traemos las inscripciones del usuario
+  const { data: enrollments = [], isLoading: loadingEnrollments } = useEnrollments();
 
-  const careerFilterOptions = useMemo(() => {
-    return [
-      { id: "ALL", label: "General", count: schedules.length },
-      ...careers.map((c: Career) => ({
-        id: c.id,
-        label: c.name,
-        count: schedules.filter((s: Schedule) => s.careerName === c.name).length,
-      })),
-    ];
-  }, [careers, schedules]);
+  // 3. Obtenemos los IDs de las inscripciones que están en estado 'STUDYING' (o 'ENROLLED')
+  const activeEnrollmentIds = useMemo(() => {
+    return new Set(
+      enrollments
+        .filter((e) => e.status === "STUDYING" || e.status === "ENROLLED")
+        .map((e) => e.id)
+    );
+  }, [enrollments]);
 
-
+  // 4. Filtrar primero por materias cursando y luego por carrera seleccionada
   const filteredSchedules = useMemo(() => {
-    if (selectedCareerId === "ALL") return schedules;
+    // Si tenemos inscripciones cargadas, filtramos solo las que están cursando
+    let result = schedules;
+    if (enrollments.length > 0) {
+      result = result.filter((s) => activeEnrollmentIds.has(s.enrollmentId));
+    }
+
+    if (selectedCareerId === "ALL") return result;
 
     const career = careers.find((c: Career) => c.id === selectedCareerId);
 
-    if (!career) return schedules;
+    if (!career) return result;
 
-    return schedules.filter((s: Schedule) => s.careerName === career.name);
+    return result.filter((s: Schedule) => s.careerName === career.name);
+  }, [schedules, selectedCareerId, careers, enrollments, activeEnrollmentIds]);
 
-  }, [schedules, selectedCareerId, careers]);
+  // 5. Ajustamos las pills de filtro por carrera para que cuenten sobre las materias cursando
+  const careerFilterOptions = useMemo(() => {
+    const studyingSchedules = enrollments.length > 0 
+      ? schedules.filter((s) => activeEnrollmentIds.has(s.enrollmentId))
+      : schedules;
 
+    return [
+      { id: "ALL", label: "General", count: studyingSchedules.length },
+      ...careers.map((c: Career) => ({
+        id: c.id,
+        label: c.name,
+        count: studyingSchedules.filter((s: Schedule) => s.careerName === c.name).length,
+      })),
+    ];
+  }, [careers, schedules, enrollments, activeEnrollmentIds]);
 
-
-  if (loadingSchedules || loadingCareers) return <CustomSpinner />;
+  if (loadingSchedules || loadingCareers || loadingEnrollments) return <CustomSpinner />;
 
   return (
     <div className="p-6 space-y-8 bg-[var(--color-bg)] min-h-screen text-black">
-      {/* Header */}
-      {/* <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b-8 border-black pb-6 bg-[var(--accent-secondary)] p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transform -rotate-1">
-        <div>
-          <h1 className="text-4xl md:text-5xl font-black uppercase italic tracking-tighter">
-            Horarios
-          </h1>
-          <p className="text-xs font-bold uppercase mt-1 opacity-80">
-            Organizador semanal de clases
-          </p>
-        </div>
-      </header> */}
-      <CustomHeader title="Horarios" description="Organizador semanal de clases" colorHeader="accent-secondary" colorButton="accent-mint" sizeButton={16} />
+      <CustomHeader 
+        title="Horarios" 
+        description="Organizador semanal de clases" 
+        colorHeader="accent-secondary" 
+        colorButton="accent-mint" 
+        sizeButton={16} 
+      />
 
-      {/* Filtro superior por carrera */}
       <UniversityFilterPills
         options={careerFilterOptions}
         selectedId={selectedCareerId}
         onSelect={setSelectedCareerId}
       />
 
-      {/* VISTA DESKTOP: Matriz semanal modularizada */}
       <ScheduleGrid schedules={filteredSchedules} />
-
     </div>
   );
 };

@@ -57,10 +57,16 @@ export const NewTaskModal: React.FC = () => {
 
   const handleFormSubmit = async (data: NewTaskFormData) => {
     try {
+      // MAGIA ANTI-ZONA HORARIA (Fix de UTC-3)
+      // Agregamos "T12:00:00.000Z" a la fecha para que caiga justo al mediodía UTC.
+      // Así, al restarle las 3 horas de Argentina, queda a las 09:00 AM del mismo día correcto.
+      const safeDueDate = data.dueDate ? `${data.dueDate}T12:00:00.000Z` : undefined;
+
       await createTask({
         ...data,
         description: data.description?.trim() || undefined,
-        dueDate: data.dueDate ? new Date(data.dueDate) : undefined,
+        // Usamos nuestro string formateado o undefined si no eligió fecha
+        dueDate: safeDueDate as any, // "any" por si tu DTO o tipo de createTask espera un Date estricto. Si acepta string ISO, quitá el "as any"
         categoryId: data.categoryId || undefined,
         goalId: data.goalId || undefined,
         enrollmentId: data.enrollmentId || undefined,
@@ -73,6 +79,7 @@ export const NewTaskModal: React.FC = () => {
       closeCreateTask();
     } catch (error) {
       console.error("Error al crear tarea:", error);
+      toast.error("Hubo un error al crear la tarea.");
     }
   };
 

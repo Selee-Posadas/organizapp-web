@@ -90,7 +90,6 @@ const categoryOptions = useMemo(() => {
 
 
 
-      {/* Listado de tareas */}
       {isLoading ? (
         <div className="py-16 flex justify-center">
           <CustomSpinner />
@@ -126,7 +125,7 @@ const categoryOptions = useMemo(() => {
         </div>
       )}
 
-      {/* Modales Auto-contenidos que consumen useTaskStore */}
+
       <NewTaskModal />
       <EditTaskModal />
       <DeleteTaskModal />
