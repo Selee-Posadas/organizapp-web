@@ -3,7 +3,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 
 interface Props {
-    events?: Event[];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    events?: any[];
     navigateRoute: string;
 }
 

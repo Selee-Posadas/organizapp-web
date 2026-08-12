@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { useEnrollments } from "@/university/hooks/useEnrollments";
 import { useEvaluations } from "@/university/hooks/useEvaluations";
-import { useEvaluation } from "@/university/hooks/useEvaluation";
+// import { useEvaluation } from "@/university/hooks/useEvaluation";
 import { useTodaySchedules } from "@/university/hooks/useSchedules";
 
 import { ScheduleWidget } from "../../components/widgets/ScheduleWidget";
@@ -24,8 +24,8 @@ export const HomeUniPage = () => {
   const { data: enrollments = [], isLoading: loadingEnroll } = useEnrollments({ withDetails: true });
   const { data: todayClasses = [], isLoading: loadingSchedules } = useTodaySchedules();
   const { data: evaluations = [], isLoading: loadingEvals } = useEvaluations();
-  const { saveEvaluation } = useEvaluation();
-  const { data: tasks = [], isLoading: loadingTasks } = useTasks()
+  // const { saveEvaluation } = useEvaluation();
+  const { data: tasks = [] } = useTasks()
 
   if (loadingEnroll || loadingSchedules || loadingEvals) return <CustomSpinner />;
 

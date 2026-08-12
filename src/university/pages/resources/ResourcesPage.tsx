@@ -18,7 +18,7 @@ import { ResourceDetailSheet } from "./components/ResourceDetailSheet";
 
 export const ResourcesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { openNewResource, openEditResource, openDeleteResource, openDetailResource } =
+  const { openNewResource, openDeleteResource, openDetailResource } =
     useUniversityStore();
 
   const currentCareerId = searchParams.get("careerId") || "ALL";

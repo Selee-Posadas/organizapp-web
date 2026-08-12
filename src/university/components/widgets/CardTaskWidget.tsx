@@ -24,13 +24,7 @@ export const CardTaskWidget: React.FC<CardTaskWidgetProps> = ({
     onToggle(task.id, task.status);
   };
 
-  const handleCardClick = () => {
-    if (onEdit) {
-      onEdit(task);
-    } else {
-      onToggle(task.id, task.status);
-    }
-  };
+  
 
   const handleEditClick = (e: React.MouseEvent) => {
     e.stopPropagation();

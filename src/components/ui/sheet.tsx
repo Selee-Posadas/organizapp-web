@@ -76,7 +76,7 @@ function SheetContent({
             <Button
               type="button"
               className="absolute top-4 right-4 border-3 border-black bg-white text-black hover:bg-black hover:text-white transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] cursor-pointer"
-              size="icon-sm"
+              size="icon"
             >
               <XIcon className="w-4 h-4 stroke-[3]" />
               <span className="sr-only">Close</span>

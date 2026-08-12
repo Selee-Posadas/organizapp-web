@@ -1,7 +1,7 @@
 import React from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { Habit } from "../domain/entities/habit.entity";
-import { Flame, Calendar, CheckCircle, Award } from "lucide-react";
+import { Flame, Calendar, CheckCircle } from "lucide-react";
 
 interface Props {
   habit: Habit | null;

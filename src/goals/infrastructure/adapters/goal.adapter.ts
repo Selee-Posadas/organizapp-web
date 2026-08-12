@@ -1,5 +1,5 @@
-import type { GoalResponse } from "@/goals/actions";
 import { Goal, type GoalStatus, type GoalType } from "@/goals/domain/entities/goal.entity";
+import type { GoalResponse } from "../interfaces/goal-response.interface";
 
 export class GoalAdapter{
     static toDomain(resp: GoalResponse): Goal{

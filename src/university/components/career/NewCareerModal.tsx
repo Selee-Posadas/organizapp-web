@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { CustomModal } from "@/components/custom/CustomModal";
 import { useUniversityStore } from "@/university/store/useUniversityStore";
 import { useCareers, useCareerMutation } from "@/university/hooks/useCareers";
-import { StudyTypeLabels, type Career } from "@/university/domain/entities/career.entity";
+import { StudyTypeLabels, type Career, type StudyType } from "@/university/domain/entities/career.entity";
 
 export interface CareerFormData {
   name: string;
@@ -29,7 +29,7 @@ export const NewCareerModal: React.FC = () => {
   const { data: careers = [] } = useCareers();
   const { mutateAsync, isPending } = useCareerMutation();
 
-  const careerToEdit = careers.find((c:Career) => c.id === editingCareerId);
+  const careerToEdit = careers.find((c: Career) => c.id === editingCareerId);
 
   const {
     register,
@@ -39,19 +39,19 @@ export const NewCareerModal: React.FC = () => {
   } = useForm<CareerFormData>({
     values: isEditing && careerToEdit
       ? {
-          name: careerToEdit.name,
-          institution: careerToEdit.institution || "",
-          type: careerToEdit.type || "CAREER",
-          facultyContactInfo: careerToEdit.facultyContactInfo || "",
-          whatsappGroup: careerToEdit.whatsappGroup || "",
-        }
+        name: careerToEdit.name,
+        institution: careerToEdit.institution || "",
+        type: careerToEdit.type || "CAREER",
+        facultyContactInfo: careerToEdit.facultyContactInfo || "",
+        whatsappGroup: careerToEdit.whatsappGroup || "",
+      }
       : {
-          name: "",
-          institution: "",
-          type: "CAREER",
-          facultyContactInfo: "",
-          whatsappGroup: "",
-        },
+        name: "",
+        institution: "",
+        type: "CAREER",
+        facultyContactInfo: "",
+        whatsappGroup: "",
+      },
   });
 
   const handleClose = () => {
@@ -61,11 +61,16 @@ export const NewCareerModal: React.FC = () => {
   };
 
   const handleFormSubmit = async (data: CareerFormData) => {
-    
-      await mutateAsync({
-        ...data,
-        id: isEditing ? editingCareerId : undefined,
-      });
+
+    await mutateAsync({
+      ...data,
+      id: isEditing ? (editingCareerId || undefined) : undefined,
+      name: data.name,
+      institution: data.institution,
+      type: data.type as StudyType,
+      facultyContactInfo: data.facultyContactInfo,
+      whatsappGroup: data.whatsappGroup,
+    });
   };
 
   if (!isOpen) return null;

@@ -12,7 +12,7 @@ interface Props {
   onClick?: (career: Career) => void;
 }
 
-export const CareerCard = ({ career, onEdit, onDelete, onClick }: Props) => {
+export const CareerCard = ({ career, onEdit, onDelete }: Props) => {
   const openDetailCareer = useUniversityStore((state) => state.openDetailCareer);
 
   const handleCardClick = () => {
