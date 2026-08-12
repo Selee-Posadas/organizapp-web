@@ -12,6 +12,7 @@ import type {
 } from "@/tasks/domain/entities/task.entity";
 import { toast } from "sonner";
 import { useCategories } from "@/categories/hooks/useCategories";
+import { formatDateToISO } from "@/utils/helpers/date.helper";
 
 export interface NewTaskFormData {
   title: string;
@@ -27,7 +28,7 @@ export interface NewTaskFormData {
 }
 
 export const NewTaskModal: React.FC = () => {
-  const { isCreateTaskOpen, closeCreateTask, isNewTaskOpen, closeNewTask, preselectedGoalId } = useTaskStore();
+  const { isCreateTaskOpen, closeCreateTask, preselectedGoalId } = useTaskStore();
   const { createTask, isCreating } = useTask();
   const { data: goals = [] } = useGoals();
   const { data: categories = [] } = useCategories();
@@ -57,16 +58,12 @@ export const NewTaskModal: React.FC = () => {
 
   const handleFormSubmit = async (data: NewTaskFormData) => {
     try {
-      // MAGIA ANTI-ZONA HORARIA (Fix de UTC-3)
-      // Agregamos "T12:00:00.000Z" a la fecha para que caiga justo al mediodía UTC.
-      // Así, al restarle las 3 horas de Argentina, queda a las 09:00 AM del mismo día correcto.
-      const safeDueDate = data.dueDate ? `${data.dueDate}T12:00:00.000Z` : undefined;
+      const safeDueDate = formatDateToISO(data.dueDate);
 
       await createTask({
         ...data,
         description: data.description?.trim() || undefined,
-        // Usamos nuestro string formateado o undefined si no eligió fecha
-        dueDate: safeDueDate as any, // "any" por si tu DTO o tipo de createTask espera un Date estricto. Si acepta string ISO, quitá el "as any"
+        dueDate: safeDueDate ? new Date(safeDueDate) : undefined,
         categoryId: data.categoryId || undefined,
         goalId: data.goalId || undefined,
         enrollmentId: data.enrollmentId || undefined,

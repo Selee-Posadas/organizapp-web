@@ -1,37 +1,41 @@
 import React from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Target, CheckSquare } from "lucide-react";
+import { CheckSquare } from "lucide-react";
 import type { Task } from "@/tasks/domain/entities/task.entity";
-import type { Goal } from "@/goals/domain/entities/goal.entity";
+import { useTaskFilters } from "@/tasks/hooks/useTaskFilters";
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  onOpenDateDetail?: () => void;
   dateStr: string | null;
   tasks: Task[];
-  goals: Goal[];
 }
 
 export const CalendarDaySheet: React.FC<Props> = ({
   isOpen,
   onClose,
-  onOpenDateDetail,
   dateStr,
   tasks,
-  goals,
 }) => {
+  const { getDailySchedule } = useTaskFilters();
+
   if (!dateStr) return null;
 
-  const formattedDate = new Date(`${dateStr}T00:00:00`).toLocaleDateString("es-AR", {
+  // Formatear la fecha localmente para el header. Convertimos YYYY-MM-DD a Date local asumiendo medianoche
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dateObj = new Date(y, m - 1, d);
+  const formattedDate = dateObj.toLocaleDateString("es-AR", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
   });
 
+  const { timedTasks, allDayTasks } = getDailySchedule(tasks, dateStr);
+  const totalTasks = tasks.length;
+
   return (
-    <Sheet open={isOpen} onOpenChange={onClose} >
+    <Sheet open={isOpen} onOpenChange={onClose}>
       <SheetContent className="bg-[var(--color-bg)] border-l-4 border-black p-6 space-y-6 overflow-y-auto w-full sm:max-w-md">
         
         {/* HEADER */}
@@ -44,77 +48,100 @@ export const CalendarDaySheet: React.FC<Props> = ({
           </SheetTitle>
         </SheetHeader>
 
-        {/* SECCIÓN DE METAS DEL DÍA */}
-        <div className="border-4 border-black p-4 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-3">
-          <div className="flex items-center gap-2 border-b-2 border-black pb-2">
-            <Target className="w-4 h-4 text-black" />
-            <h4 className="font-black text-xs uppercase text-black">
-              Metas con Límite ({goals.length})
-            </h4>
-          </div>
-
-          {goals.length === 0 ? (
-            <p className="text-xs font-bold text-gray-500 py-2 italic">
-              No hay metas que venzan en este día.
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {goals.map((goal) => (
-                <div
-                  key={goal.id}
-                  className="p-3 bg-amber-100 border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] space-y-1"
-                >
-                  <p className="text-xs font-black uppercase text-black">{goal.title}</p>
-                  {goal.description && (
-                    <p className="text-[11px] font-bold text-gray-600">{goal.description}</p>
-                  )}
-                  <span className="inline-block bg-white border border-black text-[9px] font-black uppercase px-1.5 py-0.5">
-                    Tipo: {goal.type}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
         {/* SECCIÓN DE TAREAS DEL DÍA */}
-        <div className="border-4 border-black p-4 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-3">
+        <div className="border-4 border-black p-4 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-4">
           <div className="flex items-center gap-2 border-b-2 border-black pb-2">
             <CheckSquare className="w-4 h-4 text-black" />
             <h4 className="font-black text-xs uppercase text-black">
-              Tareas Programadas ({tasks.length})
+              Tareas Programadas ({totalTasks})
             </h4>
           </div>
 
-          {tasks.length === 0 ? (
+          {totalTasks === 0 ? (
             <p className="text-xs font-bold text-gray-500 py-2 italic">
               No hay tareas para este día.
             </p>
           ) : (
-            <div className="space-y-2">
-              {tasks.map((task) => {
-                const isCompleted = task.status === "COMPLETED";
-                return (
-                  <div
-                    key={task.id}
-                    className={`p-3 border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex items-center justify-between ${
-                      isCompleted ? "bg-emerald-100 opacity-75" : "bg-pink-50"
-                    }`}
-                  >
-                    <div className="space-y-0.5 min-w-0 pr-2">
-                      <p className={`text-xs font-black uppercase truncate text-black ${isCompleted ? "line-through text-gray-500" : ""}`}>
-                        {task.title}
-                      </p>
-                      {task.description && (
-                        <p className="text-[10px] font-bold text-gray-600 truncate">{task.description}</p>
-                      )}
-                    </div>
-                    <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 border border-black shrink-0 ${isCompleted ? "bg-emerald-300" : "bg-white"}`}>
-                      {task.status}
-                    </span>
-                  </div>
-                );
-              })}
+            <div className="space-y-4">
+              
+              {/* Tareas de Todo el Día */}
+              {allDayTasks.length > 0 && (
+                <div className="space-y-2">
+                  <h5 className="text-[10px] font-black uppercase text-gray-500 bg-gray-100 p-1 border-l-2 border-black inline-block">Todo el día</h5>
+                  {allDayTasks.map((task) => {
+                    const isCompleted = task.status === "COMPLETED" || task.status === "DONE";
+                    return (
+                      <div
+                        key={task.id}
+                        className={`p-3 border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex flex-col gap-1 ${
+                          isCompleted ? "bg-emerald-100 opacity-75" : "bg-pink-50"
+                        }`}
+                      >
+                        <div className="flex justify-between items-start">
+                          <p className={`text-xs font-black uppercase text-black ${isCompleted ? "line-through text-gray-500" : ""}`}>
+                            {task.title}
+                          </p>
+                          <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 border border-black shrink-0 ${isCompleted ? "bg-emerald-300" : "bg-white"}`}>
+                            {task.getTaskStatus()}
+                          </span>
+                        </div>
+                        {task.description && (
+                          <p className="text-[10px] font-bold text-gray-600 line-clamp-2">{task.description}</p>
+                        )}
+                        {task.subjectName && (
+                          <span className="inline-block border border-black bg-white px-1 py-0.5 text-[9px] font-bold w-fit mt-1">
+                            {task.subjectName}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Tareas con Horario */}
+              {timedTasks.length > 0 && (
+                <div className="space-y-2">
+                  <h5 className="text-[10px] font-black uppercase text-gray-500 bg-gray-100 p-1 border-l-2 border-black inline-block">Con Horario</h5>
+                  {timedTasks.map((task) => {
+                    const isCompleted = task.status === "COMPLETED" || task.status === "DONE";
+                    return (
+                      <div
+                        key={task.id}
+                        className={`p-3 border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex flex-col gap-1 ${
+                          isCompleted ? "bg-emerald-100 opacity-75" : "bg-white"
+                        }`}
+                      >
+                        <div className="flex justify-between items-start">
+                          <p className={`text-xs font-black uppercase text-black ${isCompleted ? "line-through text-gray-500" : ""}`}>
+                            {task.title}
+                          </p>
+                          <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 border border-black shrink-0 ${isCompleted ? "bg-emerald-300" : "bg-white"}`}>
+                            {task.getTaskStatus()}
+                          </span>
+                        </div>
+                        {task.description && (
+                          <p className="text-[10px] font-bold text-gray-600 line-clamp-2">{task.description}</p>
+                        )}
+                        
+                        <div className="flex items-center gap-2 mt-2">
+                          <span className="inline-block bg-amber-200 border border-black px-1.5 py-0.5 text-[9px] font-black text-black">
+                            ⏰ {task.getTaskTimeRange()}
+                          </span>
+                          {task.colorTag && (
+                            <span 
+                              className="w-3 h-3 border border-black rounded-full" 
+                              style={{ backgroundColor: task.colorTag }} 
+                              title="Categoría" 
+                            />
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
             </div>
           )}
         </div>

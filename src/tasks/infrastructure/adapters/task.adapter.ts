@@ -10,14 +10,21 @@ export class TaskAdapter{
             (resp.status as TaskStatus) ?? 'PENDING',
             (resp.priority as TaskPriority) ?? 'LOW',
             (resp.energyRequired as EnergyLevel) ?? 'MEDIUM',
-            resp.userId ?? null,
+            resp.userId ?? '',
             resp.goalId ?? null,
             resp.categoryId ?? null,
             resp.enrollmentId ?? null,
             resp.dueDate ? new Date(resp.dueDate) : null,
             resp.startTime ?? null,
             resp.endTime ?? null,
-            resp.createdAt ? new Date(resp.createdAt) : new Date()
+            resp.createdAt ? new Date(resp.createdAt) : new Date(),
+            resp.colorTag,
+            resp.statusLabel,
+            resp.isUrgent,
+            resp.formattedDueDate,
+            resp.subjectName,
+            resp.careerName,
+            resp.categoryType
         )
     }
 }

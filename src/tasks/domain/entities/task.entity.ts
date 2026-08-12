@@ -17,6 +17,14 @@ export class Task {
     public startTime: string | null;
     public endTime: string | null;
     public createdAt: Date = new Date();
+    // Campos provenientes del ViewModel para la UI
+    public colorTag?: string;
+    public statusLabel?: string;
+    public isUrgent?: boolean;
+    public formattedDueDate?: string;
+    public subjectName?: string;
+    public careerName?: string;
+    public categoryType?: string | null;
 
     constructor(
         id: string,
@@ -32,7 +40,14 @@ export class Task {
         dueDate: Date | null = null,
         startTime: string | null = null,
         endTime: string | null = null,
-        createdAt: Date = new Date()
+        createdAt: Date = new Date(),
+        colorTag?: string,
+        statusLabel?: string,
+        isUrgent?: boolean,
+        formattedDueDate?: string,
+        subjectName?: string,
+        careerName?: string,
+        categoryType?: string | null
     ) {
         this.id = id;
         this.title = title;
@@ -48,6 +63,13 @@ export class Task {
         this.startTime = startTime;
         this.endTime = endTime;
         this.createdAt = createdAt;
+        this.colorTag = colorTag;
+        this.statusLabel = statusLabel;
+        this.isUrgent = isUrgent;
+        this.formattedDueDate = formattedDueDate;
+        this.subjectName = subjectName;
+        this.careerName = careerName;
+        this.categoryType = categoryType;
 
         if (!title || title.length < 3) throw new Error('El titulo de la tarea es muy corto')
     }

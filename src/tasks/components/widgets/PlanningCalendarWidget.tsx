@@ -1,177 +1,96 @@
 import React, { useState } from "react";
-import { Calendar as CalendarIcon, ArrowRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Calendar } from "lucide-react";
 import { useTasks } from "@/tasks/hooks/useTasks";
-import { useGoals } from "@/goals/hooks/useGoals";
 import { useTaskStore } from "@/tasks/store/useTaskStore";
-import CustomSpinner from "@/components/custom/CustomSpinner";
-import { useNavigate } from "react-router";
-import { CalendarDaySheet } from "../CalendarDaySheet";
-import type { Task } from "@/tasks/domain/entities/task.entity";
-import type { Goal } from "@/goals/domain/entities/goal.entity";
-
-// 👇 Helper basado en tu MiniCalendar: Extrae DÍA, MES y AÑO exactos
-const getParsedDate = (dateVal: any) => {
-  if (!dateVal) return null;
-  
-  // Si viene como string tipo DD/MM/YYYY (Ej: "11/8/2026")
-  if (typeof dateVal === "string" && dateVal.includes("/")) {
-    const [d, m, y] = dateVal.split("/");
-    return { d: parseInt(d), m: parseInt(m) - 1, y: parseInt(y) };
-  }
-  
-  // Si es ISO o Date, usamos la lógica de tu MiniCalendar (UTC)
-  const d = new Date(dateVal);
-  if (!isNaN(d.getTime())) {
-    return { d: d.getUTCDate(), m: d.getUTCMonth(), y: d.getUTCFullYear() };
-  }
-  return null;
-};
+import { useTaskFilters } from "@/tasks/hooks/useTaskFilters";
 
 export const PlanningCalendarWidget: React.FC = () => {
-  const { data: tasks = [], isLoading: loadingTasks } = useTasks();
-  const { data: goals = [], isLoading: loadingGoals } = useGoals();
+  const { data: tasks = [], isLoading } = useTasks();
+  const { setSelectedDate, openDateDetail } = useTaskStore();
+  const { getTasksByDate } = useTaskFilters();
 
-  const {
-    selectedDate,
-    isDateDetailOpen,
-    setSelectedDate,
-    openDateDetail,
-    closeDateDetail,
-    openCreateTask
-  } = useTaskStore();
-
-  const navigate = useNavigate();
-  const [currentDate] = useState(new Date());
-
-  const isLoading = loadingTasks || loadingGoals;
-
-  // LÓGICA CALCADA DE TU MINICALENDAR.TSX
-  const now = new Date();
-  const isCurrentMonthAndYear = 
-    now.getMonth() === currentDate.getMonth() && 
-    now.getFullYear() === currentDate.getFullYear();
-  
-  const realToday = isCurrentMonthAndYear ? now.getDate() : null;
-  const currentMonth = currentDate.getMonth();
-  const currentYear = currentDate.getFullYear();
-
-  const monthNames = [
-    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-  ];
-  const currentMonthName = monthNames[currentMonth];
-
-  const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
-  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-  const startingDay = firstDayOfMonth === 0 ? 6 : firstDayOfMonth - 1;
-
-  // Grilla perfecta de 42 celdas (6 semanas)
-  const calendarDays = Array.from({ length: 42 }, (_, i) => {
-    const dayNumber = i - startingDay + 1;
-    return dayNumber > 0 && dayNumber <= daysInMonth ? dayNumber : null;
+  const [currentDate, setCurrentDate] = useState(() => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
   });
 
-  // 👇 Filtrado para el DetailSheet (convierte el string YYYY-MM-DD seleccionado a valores)
-  const selectedDayTasks = selectedDate
-    ? tasks.filter((t: Task) => {
-        const parsed = getParsedDate(t.dueDate || t.formattedDueDate);
-        if (!parsed) return false;
-        const [y, m, d] = selectedDate.split("-").map(Number);
-        return parsed.d === d && parsed.m === m - 1 && parsed.y === y;
-      })
-    : [];
+  const getDaysInMonth = (year: number, month: number) => {
+    const date = new Date(year, month, 1);
+    const days: { dayNum: number; dateStr: string }[] = [];
+    // Rellenar días vacíos al principio si el mes no empieza en Lunes (opcional, ajustado a Domingo = 0)
+    // Para simplificar y mantener el diseño actual, solo iteramos los días del mes.
+    while (date.getMonth() === month) {
+      const d = date.getDate();
+      const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      days.push({ dayNum: d, dateStr });
+      date.setDate(date.getDate() + 1);
+    }
+    return days;
+  };
 
-  const selectedDayGoals = selectedDate
-    ? goals.filter((g: Goal) => {
-        const parsed = getParsedDate(g.targetDate || g.formattedTargetDate);
-        if (!parsed) return false;
-        const [y, m, d] = selectedDate.split("-").map(Number);
-        return parsed.d === d && parsed.m === m - 1 && parsed.y === y;
-      })
-    : [];
+  const nextMonth = () => {
+    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
+  };
 
-  const handleDayClick = (dayNumber: number) => {
-    // Generamos la fecha seleccionada tipo "YYYY-MM-DD" para el Sheet
-    const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(dayNumber).padStart(2, "0")}`;
+  const prevMonth = () => {
+    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
+  };
+
+  const currentYear = currentDate.getFullYear();
+  const currentMonth = currentDate.getMonth();
+  const calendarDays = getDaysInMonth(currentYear, currentMonth);
+
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+  const handleDayClick = (dateStr: string) => {
     setSelectedDate(dateStr);
     openDateDetail();
   };
 
   return (
     <div className="border-4 border-black bg-white shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] flex flex-col h-full">
-      {/* HEADER */}
-      <div className="border-b-4 border-black p-4 bg-[var(--accent-tertiary)] flex justify-between items-center shrink-0">
+      {/* HEADER DEL WIDGET */}
+      <div className="border-b-4 border-black p-4 bg-[var(--accent-mint)] flex justify-between items-center shrink-0">
         <div className="flex items-center gap-2">
-          <CalendarIcon className="w-5 h-5 text-black" />
-          <h2 className="font-black uppercase text-lg text-black">
-            {currentMonthName} {currentYear}
-          </h2>
+          <Calendar className="w-5 h-5 text-black" />
+          <h2 className="font-black text-sm uppercase text-black">Calendario</h2>
         </div>
-        <div className="flex items-center gap-1.5">
+        
+        <div className="flex items-center gap-2">
           <button
-            onClick={() => openCreateTask()}
-            className="p-1 bg-[var(--accent-mint)] border-2 border-black hover:bg-emerald-300 shadow-[1.5px_1.5px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
-            title="Nueva Tarea"
+            onClick={prevMonth}
+            className="p-1 border-2 border-black bg-white hover:bg-gray-50 transition-transform active:scale-95"
           >
-            <Plus className="w-4 h-4 text-black stroke-[3]" />
+            <ChevronLeft className="w-4 h-4 text-black" />
           </button>
+          <span className="text-xs font-black uppercase text-black min-w-[100px] text-center">
+            {currentDate.toLocaleDateString("es-ES", { month: "short", year: "numeric" })}
+          </span>
           <button
-            onClick={() => navigate("/planning/calendar")}
-            className="p-1 bg-white border-2 border-black hover:bg-amber-100 shadow-[1.5px_1.5px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
-            title="Ver calendario completo"
+            onClick={nextMonth}
+            className="p-1 border-2 border-black bg-white hover:bg-gray-50 transition-transform active:scale-95"
           >
-            <ArrowRight className="w-4 h-4 text-black" />
+            <ChevronRight className="w-4 h-4 text-black" />
           </button>
         </div>
       </div>
 
-      {/* CUERPO DEL CALENDARIO */}
-      <div className="p-4 flex-1 flex flex-col justify-between overflow-y-auto">
+      {/* CONTENIDO (GRILLA) */}
+      <div className="p-4 flex-1 overflow-y-auto">
         {isLoading ? (
-          <div className="py-12 flex justify-center">
-            <CustomSpinner />
-          </div>
+          <div className="text-xs font-bold text-center py-4">Cargando...</div>
         ) : (
-          <div className="grid grid-cols-7 gap-1 flex-1">
-            {["L", "M", "M", "J", "V", "S", "D"].map((day, idx) => (
-              <div
-                key={idx}
-                className="text-center font-black text-[10px] uppercase border-b-2 border-black pb-1 text-black"
-              >
-                {day}
-              </div>
-            ))}
-
-            {calendarDays.map((dayNum, index) => {
-              // Celda vacía (días fuera del mes)
-              if (dayNum === null) {
-                return (
-                  <div
-                    key={index}
-                    className="border border-gray-200 min-h-[42px] bg-gray-50 opacity-20"
-                  />
-                );
-              }
-
-              const isToday = dayNum === realToday;
-
-              // 👇 Búsqueda blindada por Día, Mes y Año exactos
-              const dayTasks = tasks.filter((t: Task) => {
-                const parsed = getParsedDate(t.dueDate);
-                return parsed?.d === dayNum && parsed?.m === currentMonth && parsed?.y === currentYear;
-              });
-
-              const dayGoals = goals.filter((g: Goal) => {
-                const parsed = getParsedDate(g.targetDate);
-                return parsed?.d === dayNum && parsed?.m === currentMonth && parsed?.y === currentYear;
-              });
-
-              const hasEvents = dayTasks.length > 0 || dayGoals.length > 0;
+          <div className="grid grid-cols-7 gap-1 sm:gap-2">
+            {calendarDays.map((item, index) => {
+              const isToday = item.dateStr === todayStr;
+              const dayTasks = getTasksByDate(tasks, item.dateStr);
+              const hasEvents = dayTasks.length > 0;
 
               return (
                 <div
                   key={index}
-                  onClick={() => handleDayClick(dayNum)}
+                  onClick={() => handleDayClick(item.dateStr)}
                   className={`border-2 border-black min-h-[42px] p-1 flex flex-col justify-between transition-all cursor-pointer hover:bg-amber-50 ${
                     isToday
                       ? "bg-[var(--accent-tertiary)] font-black shadow-[1.5px_1.5px_0px_0px_rgba(0,0,0,1)]"
@@ -183,23 +102,23 @@ export const PlanningCalendarWidget: React.FC = () => {
                       isToday ? "bg-black text-white px-1 py-0.5 rounded-none w-fit" : "text-black"
                     }`}
                   >
-                    {dayNum}
+                    {item.dayNum}
                   </span>
 
-                  {/* MINI INDICADORES DE EVENTOS */}
+                  {/* Indicador de Tareas */}
                   {hasEvents && (
                     <div className="flex gap-0.5 mt-1 flex-wrap">
-                      {dayGoals.length > 0 && (
+                      {dayTasks.slice(0, 3).map((t, i) => (
                         <div
-                          className="w-2 h-2 bg-amber-400 border border-black"
-                          title={`${dayGoals.length} meta(s)`}
+                          key={i}
+                          className="w-1.5 h-1.5 rounded-full border border-black"
+                          style={{ backgroundColor: t.colorTag || "#000" }}
                         />
-                      )}
-                      {dayTasks.length > 0 && (
-                        <div
-                          className="w-2 h-2 bg-pink-400 border border-black"
-                          title={`${dayTasks.length} tarea(s)`}
-                        />
+                      ))}
+                      {dayTasks.length > 3 && (
+                        <span className="text-[7px] font-bold leading-none text-gray-600">
+                          +{dayTasks.length - 3}
+                        </span>
                       )}
                     </div>
                   )}
@@ -209,14 +128,6 @@ export const PlanningCalendarWidget: React.FC = () => {
           </div>
         )}
       </div>
-
-      <CalendarDaySheet
-        isOpen={isDateDetailOpen}
-        onClose={closeDateDetail}
-        dateStr={selectedDate}
-        tasks={selectedDayTasks}
-        goals={selectedDayGoals}
-      />
     </div>
   );
 };
