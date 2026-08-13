@@ -7,12 +7,13 @@ interface Props {
 
 export const ScheduleWidget = ({ schedules }: Props) => {
   const navigate = useNavigate();
+  
 
   return (
     <div className="bg-surface border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] flex flex-col h-full">
       <div 
         onClick={() => navigate("/university/schedules")}
-        className="p-4 border-b-4 border-black bg-(--accent-mint) flex justify-between items-center cursor-pointer hover:opacity-85 transition-opacity"
+        className="p-4 border-b-4 border-black bg-(--accent-eighth) flex justify-between items-center cursor-pointer hover:opacity-85 transition-opacity"
       >
         <h3 className="font-black uppercase text-sm text-black">
           Horarios de hoy <span>🕒</span>

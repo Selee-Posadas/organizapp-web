@@ -24,14 +24,11 @@ export const TasksWidget: React.FC<Props> = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [taskToEdit, setTaskToEdit] = useState<Task | null>(null);
 
-  // 1. Traemos TODAS las categorías del módulo universitario
   const { data: categories = [], isLoading: loadingCategories } =
     useCategories("UNIVERSITY");
   
-  // Guardamos la primera como "default" por si necesitamos asignarla rápido
   const defaultUniversityCategory = categories.length > 0 ? categories[0] : null;
 
-  // 2. Traemos las tareas SIN filtro restrictivo al backend
   const { data: allTasks = [], isLoading: loadingTasks } = useTasks();
   const { data: enrollments = [] } = useEnrollments({ withDetails: true });
 
@@ -44,11 +41,8 @@ export const TasksWidget: React.FC<Props> = () => {
     isUpdating,
   } = useTask();
 
-  // 3. 🧠 EL FILTRO INTELIGENTE LOCAL
   const universityTasks = allTasks.filter((t) => {
-    // Es tarea universitaria si tiene una materia asignada...
     const hasEnrollment = t.enrollmentId !== null && t.enrollmentId !== undefined;
-    // ...O si su categoría es una de las del módulo "UNIVERSITY"
     const isUniversityCategory = categories.some(c => c.id === t.categoryId);
     console.log('isUniversityCategory', isUniversityCategory);
     
@@ -124,7 +118,7 @@ export const TasksWidget: React.FC<Props> = () => {
     <div className="bg-surface border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] text-black flex flex-col h-full">
       <div
         onClick={() => navigate("/university/evaluations")}
-        className="p-3 border-b-4 border-black flex justify-between items-center bg-white cursor-pointer hover:bg-gray-50 transition-colors"
+        className="p-3 border-b-4 border-black flex justify-between items-center bg-(--accent-fifth) cursor-pointer hover:bg-gray-50 transition-colors"
       >
         <div className="flex items-center gap-2">
           <h3 className="font-black uppercase text-xs">
@@ -145,7 +139,7 @@ export const TasksWidget: React.FC<Props> = () => {
             e.stopPropagation();
             navigate("/planning/tasks");
           }}
-          className="text-[10px] font-black border-2 border-black px-2 py-0.5 hover:bg-black hover:text-white transition-colors cursor-pointer"
+          className="text-[10px] font-black border-2 border-black px-2 py-0.5 hover:bg-black hover:text-white transition-colors cursor-pointer bg-white"
         >
           Ver más
         </button>

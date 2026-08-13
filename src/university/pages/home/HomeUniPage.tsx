@@ -2,7 +2,6 @@ import { useState } from "react";
 
 import { useEnrollments } from "@/university/hooks/useEnrollments";
 import { useEvaluations } from "@/university/hooks/useEvaluations";
-// import { useEvaluation } from "@/university/hooks/useEvaluation";
 import { useTodaySchedules } from "@/university/hooks/useSchedules";
 
 import { ScheduleWidget } from "../../components/widgets/ScheduleWidget";
@@ -43,7 +42,6 @@ export const HomeUniPage = () => {
   const filteredEvaluations = selectedFilter === "all" ? evaluations : evaluations.filter(ev => ev.careerName === selectedFilter);
   const filteredEnrollments = selectedFilter === "all" ? enrollments : enrollments.filter(e => e.careerName === selectedFilter);
 
-  // Widget de Últimas Notas: Solo evaluaciones pasadas (daysUntil <= 0 y dentro de los últimos 30 días)
   const gradesData = filteredEvaluations
     .filter(ev => ev.grade !== null && ev.grade !== undefined && ev.daysUntil <= 0 && ev.daysUntil >= -30)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())

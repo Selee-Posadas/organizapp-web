@@ -8,7 +8,6 @@ interface Props {
 export const UpcomingDeliveriesWidget = ({ evaluations }: Props) => {
   const navigate = useNavigate();
 
-  // Filtrar entregas futuras o de hoy, ordenadas por fecha más cercana
   const upcoming = evaluations
     .filter((ev) => ev.daysUntil >= 0 && ev.status !== "PASSED")
     .sort((a, b) => a.daysUntil - b.daysUntil)
@@ -31,7 +30,7 @@ export const UpcomingDeliveriesWidget = ({ evaluations }: Props) => {
     <div className="bg-surface border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] text-black flex flex-col h-full">
       <div
         onClick={() => navigate("/university/evaluations")}
-        className="p-3 border-b-4 border-black bg-(--accent-secondary) flex justify-between items-center cursor-pointer hover:opacity-85 transition-opacity"
+        className="p-3 border-b-4 border-black bg-(--accent-sixth) flex justify-between items-center cursor-pointer hover:opacity-85 transition-opacity"
       >
         <h3 className="font-black uppercase text-xs">
           Próximas Entregas ⏰

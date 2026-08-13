@@ -4,8 +4,8 @@ import { Play, Pause, RotateCcw } from "lucide-react";
 type PomodoroMode = "work" | "break";
 
 export const PomodoroWidget = () => {
-  const WORK_TIME = 25 * 60; // 25 minutos
-  const BREAK_TIME = 5 * 60; // 5 minutos
+  const WORK_TIME = 25 * 60;
+  const BREAK_TIME = 5 * 60;
 
   const [mode, setMode] = useState<PomodoroMode>("work");
   const [timeLeft, setTimeLeft] = useState<number>(WORK_TIME);
