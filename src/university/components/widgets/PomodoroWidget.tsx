@@ -1,47 +1,45 @@
-import { useState, useEffect } from "react";
-import { Play, Pause, RotateCcw } from "lucide-react";
-
-type PomodoroMode = "work" | "break";
+import { Play, Pause, RotateCcw, ChevronDown } from "lucide-react";
+import { useGoals } from "../../../goals/hooks/useGoals";
+import { useHabits } from "../../../habits/hooks/useHabits";
+import { useEnrollments } from "../../hooks/useEnrollments";
+import { usePomodoroStore } from "@/pomodoro/store/pomodoro.store";
+import type { PomodoroEntity } from "@/pomodoro/store/pomodoro.types";
 
 export const PomodoroWidget = () => {
-  const WORK_TIME = 25 * 60;
-  const BREAK_TIME = 5 * 60;
+  const mode = usePomodoroStore((state) => state.mode);
+  const timeLeft = usePomodoroStore((state) => state.timeLeft);
+  const isRunning = usePomodoroStore((state) => state.isRunning);
+  const selectedEntity = usePomodoroStore((state) => state.selectedEntity);
+  
+  const setMode = usePomodoroStore((state) => state.setMode);
+  const start = usePomodoroStore((state) => state.start);
+  const pause = usePomodoroStore((state) => state.pause);
+  const reset = usePomodoroStore((state) => state.reset);
+  const setSelectedEntity = usePomodoroStore((state) => state.setSelectedEntity);
 
-  const [mode, setMode] = useState<PomodoroMode>("work");
-  const [timeLeft, setTimeLeft] = useState<number>(WORK_TIME);
-  const [isRunning, setIsRunning] = useState<boolean>(false);
+  const { data: goals = [] } = useGoals();
+  const { habits = [] } = useHabits();
+  const { data: enrollments = [] } = useEnrollments();
 
-  useEffect(() => {
-    let timer: NodeJS.Timeout | null = null;
-    if (isRunning && timeLeft > 0) {
-      timer = setInterval(() => {
-        setTimeLeft((prev) => prev - 1);
-      }, 1000);
-    } else if (timeLeft === 0 && isRunning) {
-      // Automáticamente cambiar de modo al terminar el contador
-      setIsRunning(false);
-      if (mode === "work") {
-        setMode("break");
-        setTimeLeft(BREAK_TIME);
-      } else {
-        setMode("work");
-        setTimeLeft(WORK_TIME);
-      }
+  const handleEntityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value;
+    if (!value) {
+      setSelectedEntity(null);
+      return;
     }
-    return () => {
-      if (timer) clearInterval(timer);
-    };
-  }, [isRunning, timeLeft, mode, WORK_TIME, BREAK_TIME]);
 
-  const switchMode = (newMode: PomodoroMode) => {
-    setIsRunning(false);
-    setMode(newMode);
-    setTimeLeft(newMode === "work" ? WORK_TIME : BREAK_TIME);
-  };
+    const [type, id] = value.split('|');
+    let name = "";
 
-  const handleReset = () => {
-    setIsRunning(false);
-    setTimeLeft(mode === "work" ? WORK_TIME : BREAK_TIME);
+    if (type === "GOAL") {
+      name = goals.find((g) => g.id === id)?.title || "";
+    } else if (type === "HABIT") {
+      name = habits.find((h) => h.id === id)?.name || "";
+    } else if (type === "SUBJECT") {
+      name = enrollments.find((en) => en.id === id)?.subjectName || "";
+    }
+
+    setSelectedEntity({ type: type as PomodoroEntity['type'], id, name });
   };
 
   const formatTime = (seconds: number) => {
@@ -59,7 +57,7 @@ export const PomodoroWidget = () => {
         <div className="flex gap-1">
           <button
             type="button"
-            onClick={() => switchMode("work")}
+            onClick={() => setMode("work")}
             className={`text-[9px] font-black uppercase px-2 py-0.5 border border-black cursor-pointer transition-colors ${
               mode === "work"
                 ? "bg-black text-white"
@@ -70,7 +68,7 @@ export const PomodoroWidget = () => {
           </button>
           <button
             type="button"
-            onClick={() => switchMode("break")}
+            onClick={() => setMode("break")}
             className={`text-[9px] font-black uppercase px-2 py-0.5 border border-black cursor-pointer transition-colors ${
               mode === "break"
                 ? "bg-black text-white"
@@ -82,8 +80,47 @@ export const PomodoroWidget = () => {
         </div>
       </div>
 
-      <div className="p-4 flex flex-col items-center justify-center flex-1 bg-white space-y-3">
-        <div className="text-center">
+      <div className="p-4 flex flex-col items-center justify-center flex-1 bg-white space-y-3 relative">
+        {/* Entity Selector */}
+        <div className="w-full max-w-55 relative">
+          <select
+            value={selectedEntity ? `${selectedEntity.type}|${selectedEntity.id}` : ""}
+            onChange={handleEntityChange}
+            className="w-full appearance-none bg-white border-2 border-black font-bold text-[10px] uppercase py-1.5 px-2 pr-8 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] outline-none cursor-pointer"
+          >
+            <option value="">-- Sin objetivo --</option>
+            {goals.length > 0 && (
+              <optgroup label="Metas">
+                {goals.map((g) => (
+                  <option key={`goal-${g.id}`} value={`GOAL|${g.id}`}>
+                    {g.title}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {habits.length > 0 && (
+              <optgroup label="Hábitos">
+                {habits.map((h) => (
+                  <option key={`habit-${h.id}`} value={`HABIT|${h.id}`}>
+                    {h.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {enrollments.length > 0 && (
+              <optgroup label="Materias">
+                {enrollments.map((en) => (
+                  <option key={`subject-${en.id}`} value={`SUBJECT|${en.id}`}>
+                    {en.subjectName || 'Materia'}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+          <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" size={14} />
+        </div>
+
+        <div className="text-center pt-2">
           <span className="text-[10px] font-black uppercase tracking-wider text-black/60 block mb-1">
             {mode === "work" ? "Tiempo de Concentración" : "Descanso Corto"}
           </span>
@@ -92,10 +129,10 @@ export const PomodoroWidget = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 pt-1 w-full max-w-[220px]">
+        <div className="flex items-center gap-2 w-full max-w-55">
           <button
             type="button"
-            onClick={() => setIsRunning(!isRunning)}
+            onClick={isRunning ? pause : start}
             className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 border-2 border-black font-black uppercase text-xs shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer ${
               isRunning
                 ? "bg-amber-300 text-black"
@@ -114,7 +151,7 @@ export const PomodoroWidget = () => {
           </button>
           <button
             type="button"
-            onClick={handleReset}
+            onClick={reset}
             title="Reiniciar temporizador"
             className="py-2 px-3 bg-gray-200 hover:bg-gray-300 border-2 border-black font-black uppercase text-xs shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
           >

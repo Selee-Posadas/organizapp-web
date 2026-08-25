@@ -11,30 +11,31 @@ interface Props {
 }
 
 export const ContactCard = ({ contact, className = "", onClick, onDelete }: Props) => {
-
   return (
     <Card
       onClick={onClick}
-      className={`overflow-hidden transition-all hover:-translate-y-1 cursor-pointer border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] bg-white relative rounded-none ${className}`}
+      className={`overflow-hidden transition-all hover:-translate-y-1 cursor-pointer border-4 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] bg-white relative rounded-none w-full text-left flex flex-col ${className}`}
     >
-      <CardContent className="p-5 flex items-start gap-4">
-        <div className="w-14 h-14 bg-(--accent-primary) border-4 border-black font-black text-2xl flex items-center justify-center text-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] flex-shrink-0">
+      <CardContent className="p-4 w-full h-full flex items-start justify-start gap-3 sm:gap-4">
+        <div className="w-12 h-12 sm:w-14 sm:h-14 bg-[var(--accent-primary)] border-3 sm:border-3 border-black font-black text-xl sm:text-2xl flex items-center justify-center text-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex-shrink-0">
           <span>{getInitials(contact.name, {maxChars: 2})}</span>
         </div>
-
-        <div className="flex-1 min-w-0 space-y-2">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <span className="inline-flex items-center gap-1 bg-(--accent-mint) border-2 border-black text-[10px] font-black uppercase px-2 py-0.5 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] mb-1 text-black">
-                <UserCheck size={12} />
-                {contact.roleLabel}
+        <div className="flex-1 min-w-0 flex flex-col w-full space-y-2">
+          <div className="flex items-start justify-between gap-2 w-full">
+            
+            <div className="flex-1 min-w-0 flex flex-col items-start">
+              <span className="inline-flex items-center gap-1 bg-[var(--accent-mint)] border-2 border-black text-[10px] font-black uppercase px-2 py-0.5 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] mb-1 text-black max-w-full">
+                <UserCheck size={12} className="flex-shrink-0" />
+                <span className="truncate">{contact.roleLabel}</span>
               </span>
 
-              <h3 className="text-xl font-black uppercase italic leading-tight text-black truncate">
+              <h3 
+                className="text-lg sm:text-xl font-black uppercase italic leading-tight text-black truncate w-full"
+                title={contact.name}
+              >
                 {contact.name}
               </h3>
             </div>
-
             {onDelete && (
               <button
                 type="button"
@@ -43,28 +44,30 @@ export const ContactCard = ({ contact, className = "", onClick, onDelete }: Prop
                   onDelete();
                 }}
                 title="Eliminar contacto"
-                className="bg-red-500 hover:bg-red-600 border-2 border-black p-1.5 text-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all flex-shrink-0"
+                className="bg-red-500 hover:bg-red-600 border-2 border-black p-1.5 text-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all flex-shrink-0 mt-0.5 ml-1"
               >
                 <Trash2 size={14} />
               </button>
             )}
           </div>
-
           {contact.subjectName && (
-            <div className="inline-flex items-center gap-1.5 bg-(--accent-secondary) border-2 border-black text-[10px] font-bold uppercase px-2 py-0.5 text-black">
-              <BookOpen size={12} />
-              <span className="truncate">{contact.subjectName}</span>
+            <div className="flex w-full">
+              <div className="inline-flex max-w-full items-center gap-1.5 bg-[var(--accent-secondary)] border-2 border-black text-[10px] font-bold uppercase px-2 py-0.5 text-black">
+                <BookOpen size={12} className="flex-shrink-0" />
+                <span className="truncate">{contact.subjectName}</span>
+              </div>
             </div>
           )}
 
-          <div className="space-y-1 text-xs font-bold text-black/80 pt-2 border-t-2 border-black/10">
+          <div className="space-y-1.5 text-xs font-bold text-black/80 pt-2 border-t-2 border-black/10 w-full">
             {contact.email && (
-              <div className="flex items-center gap-2 truncate">
+              <div className="flex items-center gap-2 min-w-0 w-full">
                 <Mail size={14} className="text-black flex-shrink-0" />
                 <a
                   href={`mailto:${contact.email}`}
                   onClick={(e) => e.stopPropagation()}
                   className="hover:underline truncate"
+                  title={contact.email}
                 >
                   {contact.email}
                 </a>
@@ -72,12 +75,12 @@ export const ContactCard = ({ contact, className = "", onClick, onDelete }: Prop
             )}
 
             {contact.phone && (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0 w-full">
                 <Phone size={14} className="text-black flex-shrink-0" />
                 <a
                   href={`tel:${contact.phone}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="hover:underline"
+                  className="hover:underline truncate"
                 >
                   {contact.phone}
                 </a>
@@ -85,7 +88,7 @@ export const ContactCard = ({ contact, className = "", onClick, onDelete }: Prop
             )}
 
             {contact.whatsappLink && (
-              <div className="flex items-center gap-2 truncate">
+              <div className="flex items-center gap-2 min-w-0 w-full">
                 <MessageCircle size={14} className="text-green-600 flex-shrink-0" />
                 <a
                   href={contact.whatsappLink.startsWith("http") ? contact.whatsappLink : `https://${contact.whatsappLink}`}
@@ -100,9 +103,9 @@ export const ContactCard = ({ contact, className = "", onClick, onDelete }: Prop
             )}
 
             {contact.notes && (
-              <div className="flex items-start gap-2 text-[11px] font-normal italic pt-1 text-black/70">
+              <div className="flex items-start gap-2 text-[11px] font-normal italic pt-1 text-black/70 w-full">
                 <FileText size={13} className="text-black flex-shrink-0 mt-0.5" />
-                <p className="line-clamp-2">{contact.notes}</p>
+                <p className="line-clamp-2 w-full">{contact.notes}</p>
               </div>
             )}
           </div>

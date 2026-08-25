@@ -15,6 +15,7 @@ import { ScheduleWidget } from "@/university/components/widgets/ScheduleWidget";
 import { useEvaluations } from "@/university/hooks/useEvaluations";
 import { UpcomingDeliveriesWidget } from "@/university/components/widgets/UpcomingDeliveriesWidget";
 import CustomSpinner from "@/components/custom/CustomSpinner";
+import { WeatherBadge } from "@/components/custom/WeatherBadge";
 
 export const HomePage = () => {
   const { user } = useAuthStore();
@@ -42,12 +43,14 @@ export const HomePage = () => {
           <h1 className="text-3xl md:text-5xl font-black uppercase text-black drop-shadow-[2px_2px_0_#fff]">
             ¡Hola, {user?.name?.split(' ')[0] || 'User'}!
           </h1>
-          <p className="text-sm font-bold text-gray-800 mt-2 bg-amber-200 border-2 border-black px-3 py-1 inline-block shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-            {hoyCapitalizado}
-          </p>
+          <div className="flex items-center gap-3 flex-wrap">
+            <p className="text-sm font-bold text-gray-800 mt-2 bg-amber-200 border-2 border-black px-3 py-1 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+              {hoyCapitalizado}
+            </p>
+            <WeatherBadge />
+          </div>
         </div>
         <div className="flex gap-3">
-          {/* Chips de estado rápido (simulados por ahora) */}
           <div className="bg-pink-300 border-2 border-black p-2 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex items-center gap-2">
             <HeartPulse className="w-4 h-4 text-black" />
             <span className="text-xs font-black uppercase">Energía Full</span>

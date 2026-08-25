@@ -84,11 +84,11 @@ export const EditResourceModal = () => {
       onSubmit={isLoading ? undefined : handleSubmit(onSubmit)}
       actions={
         isLoading ? undefined : (
-          <div className="flex flex-col sm:flex-row gap-3 w-full">
+          <div className="flex flex-col gap-3 w-full">
             <Button
               type="submit"
               disabled={resourceMutation.isPending}
-              className="flex-1 bg-(--accent-mint) border-4 border-black font-black uppercase text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all cursor-pointer"
+              className="flex-1 bg-(--accent-mint) border-3 border-black font-black uppercase text-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all cursor-pointer"
             >
               {resourceMutation.isPending ? "Guardando..." : "Guardar Cambios"}
             </Button>
@@ -96,7 +96,7 @@ export const EditResourceModal = () => {
             <Button
               type="button"
               onClick={handleDeleteClick}
-              className="bg-red-500 hover:bg-red-600 border-4 border-black font-black uppercase text-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all cursor-pointer"
+              className="bg-red-500 hover:bg-red-600 border-3 border-black font-black uppercase text-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all cursor-pointer"
             >
               Eliminar
             </Button>
@@ -104,7 +104,7 @@ export const EditResourceModal = () => {
             <Button
               type="button"
               onClick={closeEditResource}
-              className="bg-white border-4 border-black font-black uppercase text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all cursor-pointer"
+              className="bg-white border-3 border-black font-black uppercase text-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all cursor-pointer"
             >
               Cancelar
             </Button>

@@ -41,18 +41,6 @@ export const CareerPlanPage = () => {
 
   return (
     <div className="p-6 space-y-10 bg-(--color-bg) min-h-screen text-black">
-      {/* <header className="flex justify-between items-end border-b-8 border-black pb-6 bg-(--accent-mint) p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transform rotate-1">
-        <div>
-          <h1 className="text-4xl font-black uppercase italic">Plan de Estudios</h1>
-          <p className="text-xs font-bold opacity-70">Cargá las materias de tu tecnicatura.</p>
-        </div>
-        <Button 
-          onClick={handleNewSubject}
-          className="bg-black text-white border-4 border-white hover:bg-gray-900 font-black uppercase shadow-[4px_4px_0px_0px_rgba(255,255,255,0.5)] h-14 px-6"
-        >
-          <Plus className="mr-2" /> Agregar Materia
-        </Button>
-      </header> */}
 
       <CustomHeader 
         title="Plan de Estudios" 

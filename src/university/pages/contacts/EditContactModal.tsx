@@ -66,7 +66,7 @@ export const EditContactModal = () => {
       onSubmit={isLoading ? undefined : handleSubmit(onSubmit)}
       actions={
         isLoading ? undefined : (
-          <div className="flex flex-col sm:flex-row gap-3 w-full">
+          <div className="flex flex-col gap-3 w-full">
             <Button
               type="submit"
               disabled={contactMutation.isPending}

@@ -23,7 +23,8 @@ export const HomeUniPage = () => {
   const { data: enrollments = [], isLoading: loadingEnroll } = useEnrollments({ withDetails: true });
   const { data: todayClasses = [], isLoading: loadingSchedules } = useTodaySchedules();
   const { data: evaluations = [], isLoading: loadingEvals } = useEvaluations();
-  // const { saveEvaluation } = useEvaluation();
+  
+  
   const { data: tasks = [] } = useTasks()
 
   if (loadingEnroll || loadingSchedules || loadingEvals) return <CustomSpinner />;
@@ -41,7 +42,7 @@ export const HomeUniPage = () => {
   const filteredSchedules = selectedFilter === "all" ? todayClasses : todayClasses.filter(s => s.careerName === selectedFilter);
   const filteredEvaluations = selectedFilter === "all" ? evaluations : evaluations.filter(ev => ev.careerName === selectedFilter);
   const filteredEnrollments = selectedFilter === "all" ? enrollments : enrollments.filter(e => e.careerName === selectedFilter);
-
+  
   const gradesData = filteredEvaluations
     .filter(ev => ev.grade !== null && ev.grade !== undefined && ev.daysUntil <= 0 && ev.daysUntil >= -30)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())

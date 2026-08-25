@@ -24,16 +24,18 @@ const HomePlanning: React.FC = () => {
         description={`Tu resumen diario. Mirá cómo vienen tus metas, tildá tus hábitos y revisá tus próximas tareas en un solo lugar.`}
         colorHeader="accent-primary" />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 auto-rows-fr">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6 items-start">
+
+        
 
         {/* WIDGET METAS */}
         <div className="lg:col-span-1">
           <GoalsWidget />
         </div>
 
-        {/* WIDGET HÁBITOS */}
-        <div className="lg:col-span-1">
-          <HabitsWidget />
+        {/* WIDGET CALENDARIO PLANIFICACIÓN */}
+        <div>
+          <PlanningCalendarWidget />
         </div>
 
         {/* WIDGET TAREAS GLOBALES */}
@@ -41,10 +43,12 @@ const HomePlanning: React.FC = () => {
           <DashboardTasksWidget />
         </div>
 
-        {/* WIDGET CALENDARIO PLANIFICACIÓN */}
-        <div>
-          <PlanningCalendarWidget />
+        {/* WIDGET HÁBITOS */}
+        <div className="lg:col-span-1">
+          <HabitsWidget />
         </div>
+
+        
 
       </div>
 

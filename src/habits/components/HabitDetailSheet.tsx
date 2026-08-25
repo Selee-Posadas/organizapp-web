@@ -16,7 +16,7 @@ export const HabitDetailSheet: React.FC<Props> = ({ habit, isOpen, onClose }) =>
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="bg-[var(--color-bg)] border-l-4 border-black p-6 space-y-6 overflow-y-auto">
+      <SheetContent className="bg-[var(--color-bg)] border-l-4 border-black p-6 space-y-6 overflow-y-auto p-0">
         <SheetHeader className="text-left space-y-2 border-b-4 border-black pb-4">
           <span className="bg-amber-200 border-2 border-black text-[10px] font-black uppercase px-2 py-0.5 text-black shadow-[1.5px_1.5px_0px_0px_rgba(0,0,0,1)] inline-block w-fit">
             {habit.categoryLabel}
@@ -30,7 +30,7 @@ export const HabitDetailSheet: React.FC<Props> = ({ habit, isOpen, onClose }) =>
         </SheetHeader>
 
         {/* METRICAS PRINCIPALES */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-4 m-4">
           <div className="border-4 border-black p-4 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-1">
             <div className="flex items-center gap-1.5 text-orange-500">
               <Flame className="w-5 h-5 fill-orange-500" />
@@ -49,7 +49,7 @@ export const HabitDetailSheet: React.FC<Props> = ({ habit, isOpen, onClose }) =>
         </div>
 
         {/* HISTORIAL DE FECHAS COMPLETADAS */}
-        <div className="border-4 border-black p-4 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-3">
+        <div className="border-4 border-black p-4 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-3 m-4">
           <div className="flex items-center gap-2 border-b-2 border-black pb-2">
             <Calendar className="w-4 h-4 text-black" />
             <h4 className="font-black text-xs uppercase text-black">Historial Registrado</h4>

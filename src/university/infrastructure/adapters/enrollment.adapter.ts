@@ -22,6 +22,7 @@ export class EnrollmentAdapter {
       resp.createdAt ? new Date(resp.createdAt) : new Date(),
       resp.subjectName,
       resp.careerName || undefined,
+      resp.careerId || undefined,
       resp.statusLabel,
       resp.colorTag,
       mappedSchedules,

@@ -21,6 +21,8 @@ export class Enrollment {
 
   public subjectName?: string;
   public careerName?: string;
+  public careerId?: string;
+  
   public statusLabel?: string;
   public colorTag?: string;
   public schedules: Schedule[] = [];
@@ -38,6 +40,8 @@ export class Enrollment {
 
     subjectName?: string,
     careerName?: string,
+    careerId?: string,
+
     statusLabel?: string,
     colorTag?: string,
     schedules: Schedule[] = [],
@@ -55,6 +59,7 @@ export class Enrollment {
 
     this.subjectName = subjectName;
     this.careerName = careerName;
+    this.careerId = careerId;
     this.statusLabel = statusLabel;
     this.colorTag = colorTag;
     this.schedules = schedules;
@@ -72,6 +77,7 @@ export class Enrollment {
   }
 
   public isApproved(): boolean {
-    return this.status === "APPROVED";
+    if(this.status === 'PROMOTED' || this.status === 'APPROVED') return true;
+    return false;
   }
 }

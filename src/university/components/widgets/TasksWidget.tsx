@@ -44,7 +44,6 @@ export const TasksWidget: React.FC<Props> = () => {
   const universityTasks = allTasks.filter((t) => {
     const hasEnrollment = t.enrollmentId !== null && t.enrollmentId !== undefined;
     const isUniversityCategory = categories.some(c => c.id === t.categoryId);
-    console.log('isUniversityCategory', isUniversityCategory);
     
     return hasEnrollment || isUniversityCategory;
   });

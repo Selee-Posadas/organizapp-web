@@ -17,8 +17,6 @@ export const PlanningCalendarWidget: React.FC = () => {
   const getDaysInMonth = (year: number, month: number) => {
     const date = new Date(year, month, 1);
     const days: { dayNum: number; dateStr: string }[] = [];
-    // Rellenar días vacíos al principio si el mes no empieza en Lunes (opcional, ajustado a Domingo = 0)
-    // Para simplificar y mantener el diseño actual, solo iteramos los días del mes.
     while (date.getMonth() === month) {
       const d = date.getDate();
       const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;

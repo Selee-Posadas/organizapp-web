@@ -36,7 +36,7 @@ export const CalendarDaySheet: React.FC<Props> = ({
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="bg-[var(--color-bg)] border-l-4 border-black p-6 space-y-6 overflow-y-auto w-full sm:max-w-md">
+      <SheetContent className="bg-[var(--color-bg)] border-l-4 border-black p-6 space-y-6 overflow-y-auto w-full sm:max-w-md p-0 ">
         
         {/* HEADER */}
         <SheetHeader className="text-left space-y-2 border-b-4 border-black pb-4">
@@ -49,7 +49,7 @@ export const CalendarDaySheet: React.FC<Props> = ({
         </SheetHeader>
 
         {/* SECCIÓN DE TAREAS DEL DÍA */}
-        <div className="border-4 border-black p-4 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-4">
+        <div className="border-4 border-black p-4 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-4 m-4">
           <div className="flex items-center gap-2 border-b-2 border-black pb-2">
             <CheckSquare className="w-4 h-4 text-black" />
             <h4 className="font-black text-xs uppercase text-black">

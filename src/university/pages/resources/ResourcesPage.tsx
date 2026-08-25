@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router";
 import { Search, Plus } from "lucide-react";
 import { CustomHeader } from "@/components/custom/CustomHeader";
 import CustomSpinner from "@/components/custom/CustomSpinner";
-import { BrutalInput } from "@/components/custom/BrutalInput";
 import { useUniversityStore } from "@/university/store/useUniversityStore";
 import { useResource } from "@/university/hooks/useResource";
 import { useEnrollments } from "@/university/hooks/useEnrollments";
@@ -15,6 +14,7 @@ import { DeleteResourceModal } from "./DeleteResourceModal";
 import { UniversityPagination } from "@/university/components/UniversityPagination";
 import type { Career } from "@/university/domain/entities/career.entity";
 import { ResourceDetailSheet } from "./components/ResourceDetailSheet";
+import { CustomFilter } from "@/components/custom/CustomFilter";
 
 export const ResourcesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -44,7 +44,6 @@ export const ResourcesPage = () => {
     if (!career) return enrollments;
     return enrollments.filter((e) => e.careerName === career.name);
   }, [enrollments, careers, currentCareerId]);
-
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -125,96 +124,50 @@ export const ResourcesPage = () => {
       />
 
       <div className="px-6 md:px-12 space-y-6">
-        <div className="space-y-4">
-          <BrutalInput
-            placeholder="Buscar recurso por nombre..."
-            icon={Search}
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            containerClassName="mb-0 max-w-lg pb-4 pt-6"
-          />
+        <CustomFilter
+          searchPlaceholder="Buscar recurso por nombre..."
+          searchIcon={Search}
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          pillsLabel="1. Carrera:"
+          selectedPill={currentCareerId}
+          onPillSelect={handleSelectCareer}
+          pillOptions={[
+            { id: "ALL", label: "🎓 Todas las Carreras" },
+            ...careers.map((c: Career) => ({ id: c.id, label: c.name })),
+          ]}
+          selectLabel="2. Materia:"
+          selectedSelectValue={currentEnrollmentId}
+          onSelectChange={handleSelectSubject}
+          selectOptions={[
+            { value: "all", label: "📚 Todas las Materias" },
+            ...availableEnrollments.map((e) => ({
+              value: e.id,
+              label: e.subjectName || "Materia",
+            })),
+          ]}
+          actionButton={
+            <div className="flex items-center gap-3">
+              <select
+                value={currentType}
+                onChange={(e) => handleSelectType(e.target.value)}
+                className="hidden sm:block border-2 border-black p-2 font-bold text-xs bg-white text-black outline-none cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:bg-black/5 transition-colors"
+              >
+                <option value="ALL">⚡ Todos los Tipos</option>
+                <option value="PDF">📄 Documentos</option>
+                <option value="VIDEO">🎥 Videos</option>
+                <option value="LINK">🔗 Enlaces</option>
+              </select>
 
-          {!isLoading && (
-            <div className="bg-(--color-bg) border-4 border-black p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-xl space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-black/10 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="font-black uppercase tracking-wider text-xs bg-(--accent-mint) px-2.5 py-1 border-2 border-black rounded shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                    Filtros
-                  </span>
-                  <span className="text-xs font-bold opacity-75">
-                    Filtra por carrera, materia o tipo de recurso
-                  </span>
-                </div>
-                {(currentCareerId !== "ALL" ||
-                  currentEnrollmentId !== "all" ||
-                  currentType !== "ALL" ||
-                  searchTerm !== "") && (
-                  <button
-                    onClick={handleResetAllFilters}
-                    className="text-xs font-black uppercase px-3 py-1.5 bg-white hover:bg-(--accent-quarter) border-2 border-black rounded shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all cursor-pointer"
-                  >
-                    Limpiar Filtros (Ver Todos)
-                  </button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-black/80 block">
-                    1. Carrera
-                  </label>
-                  <select
-                    value={currentCareerId}
-                    onChange={(e) => handleSelectCareer(e.target.value)}
-                    className="w-full bg-white border-2 border-black p-2.5 rounded font-bold text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] outline-none cursor-pointer hover:bg-black/5 transition-colors"
-                  >
-                    <option value="ALL">🎓 Todas las Carreras</option>
-                    {careers.map((c: Career) => (
-                      <option key={c.id} value={c.id}>
-
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-black/80 block">
-                    2. Materia
-                  </label>
-                  <select
-                    value={currentEnrollmentId}
-                    onChange={(e) => handleSelectSubject(e.target.value)}
-                    className="w-full bg-white border-2 border-black p-2.5 rounded font-bold text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] outline-none cursor-pointer hover:bg-black/5 transition-colors"
-                  >
-                    <option value="all">📚 Todas las Materias</option>
-                    {availableEnrollments.map((e) => (
-                      <option key={e.id} value={e.id}>
-                        {e.subjectName || "Materia"}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-black/80 block">
-                    3. Tipo de Recurso
-                  </label>
-                  <select
-                    value={currentType}
-                    onChange={(e) => handleSelectType(e.target.value)}
-                    className="w-full bg-white border-2 border-black p-2.5 rounded font-bold text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] outline-none cursor-pointer hover:bg-black/5 transition-colors"
-                  >
-                    <option value="ALL">⚡ Todos los Tipos</option>
-                    <option value="PDF">📄 Documento PDF</option>
-                    <option value="VIDEO">🎥 Video Tutorial</option>
-                    <option value="LINK">🔗 Enlace Externo</option>
-                  </select>
-                </div>
-              </div>
+              <button
+                onClick={handleResetAllFilters}
+                className="text-xs font-black uppercase px-3 py-2 bg-white hover:bg-[var(--accent-quarter)] border-2 border-black rounded shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all cursor-pointer"
+              >
+                Limpiar Filtros
+              </button>
             </div>
-          )}
-        </div>
+          }
+        />
 
         {isLoading ? (
           <CustomSpinner />
