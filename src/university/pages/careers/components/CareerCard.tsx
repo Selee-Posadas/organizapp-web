@@ -1,6 +1,5 @@
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { GraduationCap, Pencil, Trash2 } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { GraduationCap } from "lucide-react";
 import type { Career } from "@/university/domain/entities/career.entity";
 import { useUniversityStore } from "@/university/store/useUniversityStore";
 import { CustomBadge } from "@/components/custom/CustomBagdge";
@@ -12,7 +11,7 @@ interface Props {
   onClick?: (career: Career) => void;
 }
 
-export const CareerCard = ({ career, onEdit, onDelete }: Props) => {
+export const CareerCard = ({ career }: Props) => {
   const openDetailCareer = useUniversityStore((state) => state.openDetailCareer);
 
   const handleCardClick = () => {
