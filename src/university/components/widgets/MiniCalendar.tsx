@@ -2,6 +2,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { AcademicEvaluation } from "../../domain/entities/academic-evaluation.entity";
 import { useNavigate } from "react-router";
+import { useUniversityStore } from "@/university/store/useUniversityStore";
 
 interface Props {
   evaluations: AcademicEvaluation[];
@@ -9,6 +10,7 @@ interface Props {
 
 export const MiniCalendar = ({ evaluations }: Props) => {
   const navigate = useNavigate();
+  const { openDetailEvaluation } = useUniversityStore();
   const daysOfWeek = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"];
   
 
@@ -129,7 +131,14 @@ export const MiniCalendar = ({ evaluations }: Props) => {
             return (
               <div
                 key={index}
-                onClick={() => navigate("/university/evaluations")}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (dayEvents.length === 1) {
+                    openDetailEvaluation(dayEvents[0].id);
+                  } else {
+                    navigate("/university/evaluations");
+                  }
+                }}
                 className={cn(
                   "h-8 flex items-center justify-center text-xs font-black border-2 border-transparent transition-all relative cursor-pointer",
                   isToday && "bg-(--accent-mint) border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]",

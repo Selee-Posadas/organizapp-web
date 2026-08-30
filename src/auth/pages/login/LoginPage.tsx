@@ -13,9 +13,13 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BrutalInput } from "@/components/custom/BrutalInput";
+import { useQueryClient } from "@tanstack/react-query";
 
 export const LoginPage = () => {
   const navigate = useNavigate();
+
+  const queryClient = useQueryClient();
+
   const { login } = useAuthStore();
   const [isPosting, setIsPosting] = useState(false);
 
@@ -37,6 +41,7 @@ const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     const success = await login(email, password);
 
     if (success) {
+      queryClient.clear();
       toast.success("¡Bienvenido! Redireccionando...");
       navigate("/");
     } else {

@@ -16,9 +16,13 @@ import {
   MapPin,
   FileText,
   CheckCircle,
+  CalendarClock,
 } from "lucide-react";
 import { CustomBadge } from "@/components/custom/CustomBagdge";
 import type { Schedule } from "@/university/domain/entities/schedule.entity";
+import { useEvaluations } from "@/university/hooks/useEvaluations";
+import type { AcademicEvaluation } from "@/university/domain/entities/academic-evaluation.entity";
+import { useNavigate } from "react-router";
 
 const STATUS_CONFIG: Record<
   string,
@@ -38,6 +42,8 @@ const DAY_NAMES: Record<number, string> = {
 };
 
 export const SubjectDetailSheet: React.FC = () => {
+  const navigate = useNavigate();
+
   const {
     isDetailEnrollmentOpen,
     selectedSubjectId,
@@ -47,6 +53,8 @@ export const SubjectDetailSheet: React.FC = () => {
   } = useUniversityStore();
 
   const { data: enrollments = [] } = useEnrollments({ withDetails: true });
+
+  const { data: evaluations = [] } = useEvaluations({ enrollmentId: selectedSubjectId ?? undefined });
 
   const enrollment = enrollments.find((e) => e.id === selectedSubjectId);
 
@@ -60,10 +68,23 @@ export const SubjectDetailSheet: React.FC = () => {
   const schedules = enrollment.schedules || [];
   const prerequisites = enrollment.prerequisites || [];
 
+  const evaluation = evaluations.slice(0, 4);
+
+  const handleNavigateToEvaluations = (e: React.MouseEvent) => {
+    e.stopPropagation(); 
+    navigate(`/university/evaluations/`);
+  };
+
+  const handleNavigateToPlan = (e: React.MouseEvent) => {
+    e.stopPropagation(); 
+    navigate(`/university/careers/${enrollment.careerId}/plan`);
+  };
+
+
   return (
     <Sheet open={isDetailEnrollmentOpen} onOpenChange={(open) => !open && closeDetailEnrollment()}>
       <SheetContent side="right" className="flex flex-col justify-between h-full p-0 overflow-hidden bg-[var(--color-bg)] w-full sm:max-w-md border-l-4 border-black">
-      
+
         <SheetHeader className="p-6 bg-[var(--accent-quarter)] border-b-4 border-black space-y-3 shrink-0">
           <div className="flex items-center gap-2">
             <CustomBadge
@@ -86,7 +107,7 @@ export const SubjectDetailSheet: React.FC = () => {
           </SheetTitle>
         </SheetHeader>
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
-          
+
           <div className="grid grid-cols-2 gap-3">
             <div className="p-3.5 bg-white border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] flex items-center gap-3 rounded-xl">
               <div className="p-2 bg-amber-100 border-2 border-black shrink-0">
@@ -122,10 +143,41 @@ export const SubjectDetailSheet: React.FC = () => {
               <Award className="w-5 h-5" /> Calificación Final
             </span>
             <span className="text-xl font-black text-black bg-white px-3 py-1 border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-              {enrollment.finalGrade !== null && enrollment.finalGrade !== undefined 
-                ? `${enrollment.finalGrade} / 10` 
+              {enrollment.finalGrade !== null && enrollment.finalGrade !== undefined
+                ? `${enrollment.finalGrade} / 10`
                 : "Sin nota"}
             </span>
+          </div>
+
+          <div className="p-4 bg-white border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-3">
+            <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
+              <h4 className="text-xs font-black uppercase text-black flex items-center gap-1.5">
+                <CheckCircle className="w-4 h-4 text-black" /> Condiciones de Aprobación
+              </h4>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-2.5 bg-yellow-100 border-2 border-black flex flex-col items-center justify-center text-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                <span className="text-[9px] font-black uppercase text-yellow-900 mb-0.5">Para Regularizar</span>
+                <span className="text-xl font-black text-black">
+                  {enrollment.regularMinGrade ? `>= ${enrollment.regularMinGrade}` : "-"}
+                </span>
+              </div>
+              
+              <div className="p-2.5 bg-emerald-100 border-2 border-black flex flex-col items-center justify-center text-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                <span className="text-[9px] font-black uppercase text-emerald-900 mb-0.5">Para Promocionar</span>
+                <span className="text-xl font-black text-black">
+                  {enrollment.promotionMinGrade ? `>= ${enrollment.promotionMinGrade}` : "-"}
+                </span>
+              </div>
+            </div>
+
+            {(enrollment.passingConditions && enrollment.passingConditions.trim() !== "") && (
+              <div className="mt-2 p-2.5 bg-gray-50 border-2 border-black text-xs font-bold text-gray-700">
+                <span className="block text-[9px] uppercase font-black text-black mb-1">Requisitos extra:</span>
+                <p className="leading-tight text-[11px]">{enrollment.passingConditions}</p>
+              </div>
+            )}
           </div>
 
           <div className="p-4 bg-white border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-3">
@@ -175,6 +227,62 @@ export const SubjectDetailSheet: React.FC = () => {
           <div className="p-4 bg-white border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-3">
             <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
               <h4 className="text-xs font-black uppercase text-black flex items-center gap-1.5">
+                <Award className="w-4 h-4 text-black" /> Evaluaciones
+              </h4>
+              <span className="text-[10px] font-black uppercase bg-amber-100 px-2 py-0.5 border border-black">
+                {evaluations.length} Bloque(s)
+              </span>
+            </div>
+
+            {evaluation.length > 0 ? (
+              <div className="space-y-2 max-h-[150px] overflow-y-auto">
+                {evaluation.map((ev: AcademicEvaluation) => (
+                  <div key={ev.id} className="p-2.5 bg-gray-50 border-2 border-black flex items-center justify-between text-xs font-bold text-black">
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <span className="font-black uppercase text-black truncate ">
+                          {ev.topics || "Evaluacion"}
+                        </span>
+                        <span className={`text-[9px] uppercase px-1.5 py-0.5 border border-black font-black ${ev.typeLabel === 'PARCIAL' ? 'bg-sky-200 text-sky-950' : 'bg-emerald-200 text-emerald-950'}`}>
+                          {ev.typeLabel}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-gray-600 font-semibold flex items-center gap-1">
+                        <Calendar className="w-3 h-3" />
+                        {ev.formattedDate}
+                      </p>
+                    </div>
+
+                    {ev.daysUntil >= 0 ? (
+                      <span className="flex items-center gap-1 text-[10px] font-black bg-white px-2 py-1 border border-black shadow-[1px_1px_0px_0px_rgba(0,0,0,1)]">
+                        <CalendarClock className="w-3 h-3 text-red-600" />
+                        {ev.daysUntil}
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-1 text-[10px] font-black bg-white px-2 py-1 border border-black shadow-[1px_1px_0px_0px_rgba(0,0,0,1)]">
+                        <Award className="w-3 h-3 text-green-600" />
+                        {ev.statusLabel}
+                      </span>
+                    )
+                    }
+                  </div>
+                ))}
+                <button
+                  onClick={handleNavigateToEvaluations}
+                  className="w-full mt-2 text-xs font-bold text-black bg-[var(--accent-tertiary)] px-2 py-1 border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] rounded-md hover:bg-[var(--accent-fifth)] transition-colors duration-200 cursor-pointer">
+                  Ver Fechas de Evaluaciones
+                </button>
+              </div>
+            ) : (
+              <div className="p-3 bg-gray-50 border-2 border-dashed border-black/20 text-center">
+                <p className="text-xs font-bold text-gray-500 italic">No hay evaluaciones.</p>
+              </div>
+            )}
+          </div>
+
+          <div className="p-4 bg-white border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-3">
+            <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
+              <h4 className="text-xs font-black uppercase text-black flex items-center gap-1.5">
                 <FileText className="w-4 h-4 text-black" /> Correlativas Requeridas
               </h4>
               <span className="text-[10px] font-black uppercase bg-sky-100 px-2 py-0.5 border border-black">
@@ -183,7 +291,7 @@ export const SubjectDetailSheet: React.FC = () => {
             </div>
 
             {prerequisites.length > 0 ? (
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 max-h-[175px] overflow-y-auto">
                 {prerequisites.map((pre) => (
                   <div key={pre.id} className="p-2 bg-gray-50 border-2 border-black flex items-center justify-between text-xs font-black">
                     <span className="truncate max-w-[200px] text-black">{pre.name}</span>
@@ -192,6 +300,12 @@ export const SubjectDetailSheet: React.FC = () => {
                     </span>
                   </div>
                 ))}
+
+                <button
+                  onClick={handleNavigateToPlan}
+                  className="w-full mt-2 text-xs font-bold text-black bg-[var(--accent-tertiary)] px-2 py-1 border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] rounded-md hover:bg-[var(--accent-fifth)] transition-colors duration-200 cursor-pointer">
+                  Ver más
+                </button>
               </div>
             ) : (
               <div className="p-3 bg-gray-50 border-2 border-dashed border-black/20 text-center">

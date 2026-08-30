@@ -71,7 +71,6 @@ export const useAuthStore = create<AuthState>()(
       register: async (email, password, name) => {
         try {
           await registerAction(email, password, name);
-          // After successful registration, perform login to obtain a valid JWT token
           return await get().login(email, password);
         } catch {
           get().logout();

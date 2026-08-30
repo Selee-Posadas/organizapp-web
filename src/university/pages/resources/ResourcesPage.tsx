@@ -36,14 +36,6 @@ export const ResourcesPage = () => {
     toggleReadResource,
   } = useResource();
 
-  const availableEnrollments = useMemo(() => {
-    if (currentCareerId === "ALL" || currentCareerId === "all") {
-      return enrollments;
-    }
-    const career = careers.find((c: Career) => c.id === currentCareerId);
-    if (!career) return enrollments;
-    return enrollments.filter((e) => e.careerName === career.name);
-  }, [enrollments, careers, currentCareerId]);
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -112,6 +104,23 @@ export const ResourcesPage = () => {
     setSearchParams(newParams);
   };
 
+  const subjectsSelectOptions = useMemo(() => {
+    let filteredEnrollments = enrollments;
+
+    if (currentCareerId !== "ALL" && currentCareerId !== "all") {
+      const career = careers.find((c:Career) => c.id === currentCareerId);
+
+      filteredEnrollments = career ? enrollments.filter((e) => e.careerName === career.name)
+      : [];
+    }
+    
+    return filteredEnrollments.map((e) => ({
+      value: e.id,
+      label: e.subjectName || "Materia",
+    }));
+  }, [enrollments, careers, currentCareerId]);
+    
+
   return (
     <div className="space-y-6 pb-12 bg-[var(--color-bg)] min-h-screen text-black">
       <CustomHeader
@@ -129,6 +138,7 @@ export const ResourcesPage = () => {
           searchIcon={Search}
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
+          
           pillsLabel="1. Carrera:"
           selectedPill={currentCareerId}
           onPillSelect={handleSelectCareer}
@@ -136,43 +146,42 @@ export const ResourcesPage = () => {
             { id: "ALL", label: "🎓 Todas las Carreras" },
             ...careers.map((c: Career) => ({ id: c.id, label: c.name })),
           ]}
+          
           selectLabel="2. Materia:"
           selectedSelectValue={currentEnrollmentId}
           onSelectChange={handleSelectSubject}
           selectOptions={[
             { value: "all", label: "📚 Todas las Materias" },
-            ...availableEnrollments.map((e) => ({
-              value: e.id,
-              label: e.subjectName || "Materia",
-            })),
+            ...subjectsSelectOptions
           ]}
-          actionButton={
-            <div className="flex items-center gap-3">
-              <select
-                value={currentType}
-                onChange={(e) => handleSelectType(e.target.value)}
-                className="hidden sm:block border-2 border-black p-2 font-bold text-xs bg-white text-black outline-none cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:bg-black/5 transition-colors"
-              >
-                <option value="ALL">⚡ Todos los Tipos</option>
-                <option value="PDF">📄 Documentos</option>
-                <option value="VIDEO">🎥 Videos</option>
-                <option value="LINK">🔗 Enlaces</option>
-              </select>
 
+          hasSecondSelect={true}
+          secondSelectLabel="3. Tipo de Recurso:"
+          selectedSecondSelectValue={currentType}
+          onSecondSelectChange={handleSelectType}
+          secondSelectOptions={[
+            { value: "ALL", label: "⚡ Todos los Tipos" },
+            { value: "PDF", label: "📄 Documentos" },
+            { value: "VIDEO", label: "🎥 Videos" },
+            { value: "LINK", label: "🔗 Enlaces" }
+          ]}
+          
+          actionButton={
+            (currentCareerId !== "ALL" || currentType !== "ALL" || currentEnrollmentId !== "all" || searchTerm !== "") && (
               <button
                 onClick={handleResetAllFilters}
                 className="text-xs font-black uppercase px-3 py-2 bg-white hover:bg-[var(--accent-quarter)] border-2 border-black rounded shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all cursor-pointer"
               >
                 Limpiar Filtros
               </button>
-            </div>
+            )
           }
         />
 
         {isLoading ? (
           <CustomSpinner />
         ) : resources.length === 0 ? (
-          <div className="border-4 border-black p-8 bg-white text-center shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] max-w-lg">
+          <div className="mx-auto border-4 border-black p-8 bg-white text-center shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] max-w-2xl">
             <p className="font-black uppercase text-xl">Sin recursos</p>
             <p className="text-xs font-bold mt-1 opacity-60">
               No se encontraron recursos con ese criterio de búsqueda.

@@ -16,6 +16,7 @@ import { useEvaluations } from "@/university/hooks/useEvaluations";
 import { UpcomingDeliveriesWidget } from "@/university/components/widgets/UpcomingDeliveriesWidget";
 import CustomSpinner from "@/components/custom/CustomSpinner";
 import { WeatherBadge } from "@/components/custom/WeatherBadge";
+import { EvaluationDetailSheet } from "@/university/pages/evaluations/components/EvaluationDetailSheet";
 
 export const HomePage = () => {
   const { user } = useAuthStore();
@@ -137,6 +138,7 @@ export const HomePage = () => {
         dateStr={selectedDate}
         tasks={selectedDayTasks}
       />
+      <EvaluationDetailSheet />
     </div>
   );
 };

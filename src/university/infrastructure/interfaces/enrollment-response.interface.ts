@@ -14,6 +14,9 @@ export interface EnrollmentResponse {
   colorTag?: string;
   statusLabel?: string;
   createdAt?: string;
+  regularMinGrade?: number | null;
+  promotionMinGrade?: number | null;
+  passingConditions?: string | null;
   schedules?: ScheduleDetailsResponse[];
   prerequisites?: { id: string; name: string }[];
 }

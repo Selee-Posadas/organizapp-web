@@ -25,6 +25,7 @@ export const useScheduleMutation = () => {
     mutationFn: createUpdateScheduleAction,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['enrollments'] }); // Refresca las materias
+      queryClient.invalidateQueries({ queryKey: ['enrollment'] });
       toast.success("Horario guardado");
     }
   });
@@ -36,6 +37,7 @@ export const useDeleteScheduleMutation = () => {
     mutationFn: deleteScheduleAction,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['enrollments'] });
+      queryClient.invalidateQueries({ queryKey: ['enrollment'] });
       toast.success("Horario eliminado");
     }
   });

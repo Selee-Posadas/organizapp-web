@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router";
+import { useUniversityStore } from "@/university/store/useUniversityStore";
 import type { AcademicEvaluation } from "../../domain/entities/academic-evaluation.entity";
 
 interface Props {
@@ -7,6 +8,7 @@ interface Props {
 
 export const UpcomingDeliveriesWidget = ({ evaluations }: Props) => {
   const navigate = useNavigate();
+  const { openDetailEvaluation } = useUniversityStore();
 
   const upcoming = evaluations
     .filter((ev) => ev.daysUntil >= 0 && ev.status !== "PASSED")
@@ -45,7 +47,10 @@ export const UpcomingDeliveriesWidget = ({ evaluations }: Props) => {
           upcoming.map((item) => (
             <div
               key={item.id}
-              onClick={() => navigate("/university/evaluations")}
+              onClick={(e) => {
+                e.stopPropagation();
+                openDetailEvaluation(item.id);
+              }}
               className="flex items-center justify-between p-2.5 border-2 border-black bg-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer gap-2"
             >
               <div className="flex flex-col min-w-0 flex-1">

@@ -1,5 +1,6 @@
 import * as scheduleEntity from "../../domain/entities/schedule.entity";
 import { useNavigate } from "react-router";
+import { useUniversityStore } from "@/university/store/useUniversityStore";
 
 interface Props {
   schedules: scheduleEntity.Schedule[];
@@ -7,6 +8,7 @@ interface Props {
 
 export const ScheduleWidget = ({ schedules }: Props) => {
   const navigate = useNavigate();
+  const { openDetailEnrollment } = useUniversityStore();
   
 
   return (
@@ -27,7 +29,10 @@ export const ScheduleWidget = ({ schedules }: Props) => {
           schedules.map((schedule) => (
             <div 
               key={schedule.id} 
-              onClick={() => navigate("/university/schedules")}
+              onClick={(e) => {
+                e.stopPropagation();
+                openDetailEnrollment(schedule.enrollmentId);
+              }}
               className="p-4 hover:bg-gray-50 transition-colors text-black cursor-pointer"
             >
               <div className="flex justify-between items-start mb-1">

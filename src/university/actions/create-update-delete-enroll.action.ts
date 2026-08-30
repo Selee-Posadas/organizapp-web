@@ -9,7 +9,10 @@ import { mapEnrollmentErrorToSpanish } from "../infrastructure/helpers/enrollmen
 export const createUpdateEnrollmentAction = async (
   enrollmentLike: Partial<Enrollment>
 ): Promise<Enrollment> => {
-  const { id, subjectId, status, academicYear, finalGrade } = enrollmentLike;
+  const { 
+    id, subjectId, status, academicYear, finalGrade,
+    regularMinGrade, promotionMinGrade, passingConditions 
+  } = enrollmentLike;
   const isCreating = id === 'new' || !id;
 
   try {
@@ -19,6 +22,15 @@ export const createUpdateEnrollmentAction = async (
       if (academicYear !== undefined) payload.academicYear = Number(academicYear);
       if (finalGrade !== undefined && finalGrade !== null) {
         payload.finalGrade = Number(finalGrade);
+      }
+      if (regularMinGrade !== undefined && regularMinGrade !== null) {
+        payload.regularMinGrade = Number(regularMinGrade);
+      }
+      if (promotionMinGrade !== undefined && promotionMinGrade !== null) {
+        payload.promotionMinGrade = Number(promotionMinGrade);
+      }
+      if (passingConditions !== undefined) {
+        payload.passingConditions = passingConditions;
       }
 
       const { data: response } = await organizApi.patch<EnrollmentResponse>(
@@ -48,7 +60,6 @@ export const createUpdateEnrollmentAction = async (
     );
     toast.success("Inscripción creada correctamente");
     return EnrollmentAdapter.toDomain(response);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
     const rawMessage = error instanceof Error ? error.message : "Error desconocido al procesar la solicitud";
 

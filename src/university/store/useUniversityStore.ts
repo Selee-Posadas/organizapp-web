@@ -41,6 +41,7 @@ interface UniversityState {
   isDeleteEvaluationOpen: boolean;
   deleteEvaluationId: string | null;
   selectedEvaluationId: string | null;
+  isDetailEvaluationOpen: boolean;
 
   setSelectedCareerId: (id: string | null) => void;
   openNewCareer: () => void;
@@ -88,6 +89,8 @@ interface UniversityState {
   closeEditEvaluation: () => void;
   openDeleteEvaluation: (id: string) => void;
   closeDeleteEvaluation: () => void;
+  openDetailEvaluation: (id: string) => void;
+  closeDetailEvaluation: () => void;
 }
 
 export const useUniversityStore = create<UniversityState>((set) => ({
@@ -130,6 +133,7 @@ export const useUniversityStore = create<UniversityState>((set) => ({
   isDeleteEvaluationOpen: false,
   deleteEvaluationId: null,
   selectedEvaluationId: null,
+  isDetailEvaluationOpen: false,
 
   setSelectedCareerId: (id) => set({ selectedCareerId: id }),
   openNewCareer: () => set({ isNewCareerOpen: true }),
@@ -177,5 +181,7 @@ export const useUniversityStore = create<UniversityState>((set) => ({
   closeEditEvaluation: () => set({ isEditEvaluationOpen: false, editingEvaluationId: null }),
   openDeleteEvaluation: (id) => set({ isDeleteEvaluationOpen: true, deleteEvaluationId: id }),
   closeDeleteEvaluation: () => set({ isDeleteEvaluationOpen: false, deleteEvaluationId: null }),
+  openDetailEvaluation: (id) => set({ isDetailEvaluationOpen: true, selectedEvaluationId: id }),
+  closeDetailEvaluation: () => set({ isDetailEvaluationOpen: false, selectedEvaluationId: null }),
 
 }));

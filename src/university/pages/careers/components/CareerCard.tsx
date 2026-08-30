@@ -7,7 +7,7 @@ import { CustomBadge } from "@/components/custom/CustomBagdge";
 
 interface Props {
   career: Career;
-  onEdit: (career: Career) => void;
+  onEdit?: (career: Career) => void;
   onDelete?: (careerId: string) => void;
   onClick?: (career: Career) => void;
 }
@@ -21,10 +21,10 @@ export const CareerCard = ({ career, onEdit, onDelete }: Props) => {
 
   return (
     <Card
-      className="group relative min-w-[280px] sm:min-w-[320px] border-4 border-black p-6 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 hover:shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] transition-all flex flex-col justify-between rounded-none"
+      className="group relative min-w-[280px] sm:min-w-[320px] border-4 border-black p-6 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 hover:shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] transition-all flex flex-col justify-between rounded-none cursor-pointer"
       onClick={handleCardClick}
     >
-      <CardHeader>
+      {/* <CardHeader>
         <div className="flex items-center justify-end">
           <div className="flex items-center gap-2">
             <Button
@@ -53,7 +53,7 @@ export const CareerCard = ({ career, onEdit, onDelete }: Props) => {
             )}
           </div>
         </div>
-      </CardHeader>
+      </CardHeader> */}
 
       <CardContent className="p-0 m-0 pt-2 flex items-start gap-4">
         
@@ -74,7 +74,6 @@ export const CareerCard = ({ career, onEdit, onDelete }: Props) => {
                 <CustomBadge 
                   bgColor="ACCENT_TENTH" 
                   label={career.facultyContactInfo} 
-                  /* Quitamos line-clamp-1 y forzamos whitespace-normal para que el texto haga wrap */
                   className="text-[9px] whitespace-normal text-left break-words leading-tight px-2 py-1" 
                 />
               )

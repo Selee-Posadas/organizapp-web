@@ -13,9 +13,13 @@ export const apiClient = organizApi;
 
 organizApi.interceptors.request.use(
   async (config) => {
-    const storage = localStorage.getItem("auth-storage");
 
-    const token = storage ? JSON.parse(storage).state.token : null;
+    //lee el token del localStorage
+    // const storage = localStorage.getItem("auth-storage");
+    // const token = storage ? JSON.parse(storage).state.token : null;
+
+    //Tomo el token del estado de zustand (usando getState() porque no hay contexto de react)
+    const token = useAuthStore.getState().token;
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

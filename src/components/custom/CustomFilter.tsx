@@ -17,6 +17,7 @@ interface CustomFilterProps {
     searchIcon?: LucideIcon;
     searchValue?: string;
     onSearchChange?: (value: string) => void;
+    children?: React.ReactNode;
 
     // Configuración de Pills (ej: Estado / Prioridad)
     pillsLabel?: string;
@@ -30,12 +31,26 @@ interface CustomFilterProps {
     selectedSelectValue?: string;
     onSelectChange?: (value: string) => void;
 
+    // Configuración del Segundo Select
+    hasSecondSelect?: boolean;
+    secondSelectLabel?: string;
+    secondSelectOptions?: FilterSelectOption[];
+    selectedSecondSelectValue?: string;
+    onSecondSelectChange?: (value: string) => void;
+
     // Acción / Botón opcional a la derecha del buscador (ej: + Nueva Tarea)
     actionButton?: React.ReactNode;
 }
 
 export const CustomFilter = ({ ...filterProps }: CustomFilterProps) => {
-    const { searchPlaceholder = "Buscar...", searchIcon, searchValue, onSearchChange, pillsLabel = "Filtrar:", pillOptions = [], selectedPill, onPillSelect, selectLabel, selectOptions = [], selectedSelectValue, onSelectChange, actionButton } = filterProps;
+    const { 
+        searchPlaceholder = "Buscar...", searchIcon, searchValue, onSearchChange, 
+        pillsLabel = "Filtrar:", pillOptions = [], selectedPill, onPillSelect, 
+        selectLabel, selectOptions = [], selectedSelectValue, onSelectChange, 
+        hasSecondSelect = false, secondSelectLabel, secondSelectOptions = [], selectedSecondSelectValue, onSecondSelectChange, 
+        actionButton, children 
+    } = filterProps;
+    
     const hasPills = Boolean(pillOptions && pillOptions.length > 0 && onPillSelect);
     const hasSelect = Boolean(selectOptions && selectOptions.length > 0 && onSelectChange);
 
@@ -59,9 +74,11 @@ export const CustomFilter = ({ ...filterProps }: CustomFilterProps) => {
                 {actionButton && <div className="flex-shrink-0">{actionButton}</div>}
             </div>
 
-            {/* Sección Inferior: Pills y Select (Solo se muestra si al menos uno tiene datos) */}
-            {(hasPills || hasSelect) && (
-                <div className="flex flex-col sm:flex-row gap-4 pt-3  items-start sm:items-center justify-between">
+            {/* Sección Inferior: Pills y Selects */}
+            {(hasPills || hasSelect || hasSecondSelect) && (
+                /* 🔥 FIX RESPONSIVO: lg:flex-row y flex-wrap evitan que se rompa en tablets */
+                <div className="flex flex-col lg:flex-row gap-4 pt-3 items-start lg:items-center justify-between flex-wrap">
+                    
                     {/* Pills / Buttons */}
                     {hasPills && (
                         <div className="flex flex-wrap items-center gap-2">
@@ -86,33 +103,68 @@ export const CustomFilter = ({ ...filterProps }: CustomFilterProps) => {
                         </div>
                     )}
 
-                    {/* Select Dropdown */}
-                    {hasSelect && (
-                        <div className="flex items-center gap-2 w-full sm:w-auto">
-                            {selectLabel && (
-                                <label
-                                    htmlFor="custom-filter-select"
-                                    className="text-xs font-black uppercase text-black whitespace-nowrap"
-                                >
-                                    {selectLabel}
-                                </label>
+                    {/* Contenedor de Selects (Agrupados) */}
+                    {(hasSelect || hasSecondSelect) && (
+                        <div className="flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-4 w-full lg:w-auto">
+                            
+                            {/* Primer Select */}
+                            {hasSelect && (
+                                <div className="flex items-center gap-2 w-full sm:w-auto">
+                                    {selectLabel && (
+                                        <label
+                                            htmlFor="custom-filter-select"
+                                            className="text-xs font-black uppercase text-black whitespace-nowrap"
+                                        >
+                                            {selectLabel}
+                                        </label>
+                                    )}
+                                    <select
+                                        id="custom-filter-select"
+                                        value={selectedSelectValue}
+                                        onChange={(e) => onSelectChange!(e.target.value)}
+                                        className="border-3 border-black p-1.5 font-bold text-xs bg-white text-black outline-none w-full sm:w-48 cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+                                    >
+                                        {selectOptions.map((opt) => (
+                                            <option key={opt.value} value={opt.value}>
+                                                {opt.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
                             )}
-                            <select
-                                id="custom-filter-select"
-                                value={selectedSelectValue}
-                                onChange={(e) => onSelectChange!(e.target.value)}
-                                className="border-3 border-black p-1.5 font-bold text-xs bg-white text-black outline-none w-full sm:w-48 cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
-                            >
-                                {selectOptions.map((opt) => (
-                                    <option key={opt.value} value={opt.value}>
-                                        {opt.label}
-                                    </option>
-                                ))}
-                            </select>
+
+                            {/* Segundo Select (NUEVO) */}
+                            {hasSecondSelect && (
+                                <div className="flex items-center gap-2 w-full sm:w-auto">
+                                    {secondSelectLabel && (
+                                        <label
+                                            htmlFor="custom-filter-second-select"
+                                            className="text-xs font-black uppercase text-black whitespace-nowrap"
+                                        >
+                                            {secondSelectLabel}
+                                        </label>
+                                    )}
+                                    <select
+                                        id="custom-filter-second-select"
+                                        value={selectedSecondSelectValue}
+                                        onChange={(e) => onSecondSelectChange && onSecondSelectChange(e.target.value)}
+                                        className="border-3 border-black p-1.5 font-bold text-xs bg-white text-black outline-none w-full sm:w-48 cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+                                    >
+                                        {secondSelectOptions.map((opt) => (
+                                            <option key={opt.value} value={opt.value}>
+                                                {opt.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+
                         </div>
                     )}
                 </div>
             )}
+            
+            {children}
         </div>
     );
 };

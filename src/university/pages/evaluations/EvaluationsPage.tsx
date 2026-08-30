@@ -1,31 +1,51 @@
 import { useState, useMemo } from "react";
 import { useSearchParams } from "react-router";
-import { Plus, Filter } from "lucide-react";
+import { Plus, Filter, Search } from "lucide-react";
 import { CustomHeader } from "@/components/custom/CustomHeader";
 import CustomSpinner from "@/components/custom/CustomSpinner";
-import { BrutalInput } from "@/components/custom/BrutalInput";
+import { CustomFilter } from "@/components/custom/CustomFilter";
 import { useUniversityStore } from "@/university/store/useUniversityStore";
 import { useEvaluations } from "@/university/hooks/useEvaluations";
+import { useCareers } from "@/university/hooks/useCareers";
+import { useEnrollments } from "@/university/hooks/useEnrollments";
+import type { Career } from "@/university/domain/entities/career.entity";
 import { EvaluationCard } from "./components/EvaluationCard";
 import { EvaluationModal } from "./components/EvaluationModal";
 import { DeleteEvaluationModal } from "./components/DeleteEvaluationModal";
+import { EvaluationDetailSheet } from "./components/EvaluationDetailSheet";
 
 export const EvaluationsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { openNewEvaluation, openEditEvaluation, openDeleteEvaluation } = useUniversityStore();
+  const { openNewEvaluation, openDeleteEvaluation, openDetailEvaluation } = useUniversityStore();
 
   const currentType = searchParams.get("type") || "ALL";
   const currentStatus = searchParams.get("status") || "ALL";
   const currentName = searchParams.get("name") || "";
+  const currentCareerId = searchParams.get("careerId") || "ALL";
+  const currentEnrollmentId = searchParams.get("enrollmentId") || "all";
 
   const [searchTerm, setSearchTerm] = useState(currentName);
 
-  const { data, isLoading } = useEvaluations({
-    type: currentType,
-    status: currentStatus,
-  });
+  const { data: careers = [] } = useCareers();
+  const { data: enrollments = [] } = useEnrollments();
+
+  const { data, isLoading } = useEvaluations();
 
   const evaluations = data;
+
+  const subjectsSelectOptions = useMemo(() => {
+    let filteredEnrollments = enrollments;
+    if (currentCareerId !== "ALL" && currentCareerId !== "all") {
+      const career = careers.find((c: Career) => c.id === currentCareerId);
+      filteredEnrollments = career 
+        ? enrollments.filter((e) => e.careerName === career.name)
+        : [];
+    }
+    return filteredEnrollments.map((e) => ({
+      value: e.id,
+      label: e.subjectName || "Materia",
+    }));
+  }, [enrollments, careers, currentCareerId]);
 
   const filteredEvaluations = useMemo(() => {
     if (!searchTerm) return evaluations;
@@ -37,14 +57,32 @@ export const EvaluationsPage = () => {
     );
   }, [evaluations, searchTerm]);
 
-   const handleFilterChange = (key: string, value: string) => {
-    if (value === "ALL" || value === "") {
+  const handleFilterChange = (key: string, value: string) => {
+    if (value === "ALL" || value === "all" || value === "") {
       searchParams.delete(key);
     } else {
       searchParams.set(key, value);
     }
     setSearchParams(searchParams);
   };
+
+  const handleSelectCareer = (careerId: string) => {
+    searchParams.set("careerId", careerId);
+    searchParams.delete("enrollmentId");
+    setSearchParams(searchParams);
+  };
+
+  const handleResetAllFilters = () => {
+    setSearchParams(new URLSearchParams());
+    setSearchTerm("");
+  };
+
+  const hasActiveFilters = 
+    currentCareerId !== "ALL" || 
+    currentEnrollmentId !== "all" || 
+    currentType !== "ALL" || 
+    currentStatus !== "ALL" || 
+    searchTerm !== "";
 
   return (
     <div className="p-4 sm:p-6 md:p-8 space-y-8 bg-[var(--color-bg)] text-[var(--color-text)] min-h-screen">
@@ -60,52 +98,69 @@ export const EvaluationsPage = () => {
 
       <div className="space-y-6">
         
-        {/* 🎛️ BARRA DE FILTROS RESTAURADA */}
-        <section className="flex flex-col md:flex-row gap-4 p-4 bg-white border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-          <div className="flex items-center gap-2 md:border-r-4 md:border-black md:pr-4">
-            <Filter className="w-5 h-5 text-black" />
-            <span className="font-black uppercase text-xs">Filtros</span>
-          </div>
-          
-          <div className="flex-1 flex flex-col sm:flex-row gap-3">
-            {/* Input de Búsqueda */}
-            <div className="flex-1">
-              <BrutalInput
-                placeholder="Buscar por materia o tema..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                // Actualiza la URL cuando terminás de escribir y sacás el foco
-                onBlur={() => handleFilterChange("name", searchTerm)} 
-              />
+        <CustomFilter
+          searchPlaceholder="Buscar por materia o tema..."
+          searchIcon={Search}
+          searchValue={searchTerm}
+          onSearchChange={(value) => {
+            setSearchTerm(value);
+            handleFilterChange("name", value);
+          }}
+          pillsLabel="1. Carrera:"
+          selectedPill={currentCareerId}
+          onPillSelect={handleSelectCareer}
+          pillOptions={[
+            { id: "ALL", label: "🎓 Todas las Carreras" },
+            ...careers.map((c: Career) => ({ id: c.id, label: c.name })),
+          ]}
+          selectLabel="2. Materia:"
+          selectedSelectValue={currentEnrollmentId}
+          onSelectChange={(val) => handleFilterChange("enrollmentId", val)}
+          selectOptions={[
+            { value: "all", label: "📚 Todas las Materias" },
+            ...subjectsSelectOptions,
+          ]}
+          hasSecondSelect={true}
+          secondSelectLabel="3. Tipo:"
+          selectedSecondSelectValue={currentType}
+          onSecondSelectChange={(val) => handleFilterChange("type", val)}
+          secondSelectOptions={[
+            { value: "ALL", label: "⚡ Cualquier Tipo" },
+            { value: "PARTIAL", label: "Parciales" },
+            { value: "FINAL", label: "Finales" },
+            { value: "TP", label: "Trabajos Prácticos" },
+            { value: "PROJECT", label: "Proyectos" },
+            { value: "CHALLENGE", label: "Desafíos" },
+          ]}
+        >
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-3 border-t-2 border-dashed border-black/10">
+            <div className="flex items-center gap-2">
+              <label htmlFor="status-filter" className="text-xs font-black uppercase text-black">
+                Estado:
+              </label>
+              <select
+                id="status-filter"
+                value={currentStatus}
+                onChange={(e) => handleFilterChange("status", e.target.value)}
+                className="border-3 border-black p-1.5 font-bold text-xs uppercase bg-sky-50 outline-none cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all"
+              >
+                <option value="ALL">Cualquier Estado</option>
+                <option value="PENDING">⏳ Pendientes</option>
+                <option value="PASSED">✅ Aprobados</option>
+                <option value="FAILED">❌ Desaprobados</option>
+              </select>
             </div>
-
-            {/* Select de Tipo */}
-            <select
-              value={currentType}
-              onChange={(e) => handleFilterChange("type", e.target.value)}
-              className="border-3 border-black p-2.5 font-bold text-xs uppercase bg-amber-50 outline-none cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
-            >
-              <option value="ALL">Cualquier Tipo</option>
-              <option value="PARTIAL">Parciales</option>
-              <option value="FINAL">Finales</option>
-              <option value="TP">Trabajos Prácticos</option>
-              <option value="PROJECT">Proyectos</option>
-              <option value="CHALLENGE">Desafíos</option>
-            </select>
-
-            {/* Select de Estado */}
-            <select
-              value={currentStatus}
-              onChange={(e) => handleFilterChange("status", e.target.value)}
-              className="border-3 border-black p-2.5 font-bold text-xs uppercase bg-sky-50 outline-none cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
-            >
-              <option value="ALL">Cualquier Estado</option>
-              <option value="PENDING">⏳ Pendientes</option>
-              <option value="PASSED">✅ Aprobados</option>
-              <option value="FAILED">❌ Desaprobados</option>
-            </select>
+            
+            {hasActiveFilters && (
+              <button
+                onClick={handleResetAllFilters}
+                className="text-xs font-black uppercase px-3 py-1.5 bg-white hover:bg-[var(--accent-quarter)] border-2 border-black rounded shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none transition-all cursor-pointer"
+              >
+                Limpiar Filtros
+              </button>
+            )}
           </div>
-        </section>
+        </CustomFilter>
 
         {/* 📋 GRILLA DE EVALUACIONES */}
         {isLoading ? (
@@ -122,13 +177,12 @@ export const EvaluationsPage = () => {
           </div>
         ) : (
           <div className="space-y-6 pt-2 pb-16">
-            {/* 🌟 LA GRILLA FLUIDA QUE NO SE APLASTA */}
             <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-6">
               {filteredEvaluations.map((evaluation) => (
                 <EvaluationCard
                   key={evaluation.id}
                   evaluation={evaluation}
-                  onClick={() => openEditEvaluation(evaluation.id)}
+                  onClick={() => openDetailEvaluation(evaluation.id)}
                   onDelete={() => openDeleteEvaluation(evaluation.id)}
                 />
               ))}
@@ -139,6 +193,7 @@ export const EvaluationsPage = () => {
 
       <EvaluationModal />
       <DeleteEvaluationModal />
+      <EvaluationDetailSheet />
     </div>
   );
 };

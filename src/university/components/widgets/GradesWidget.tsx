@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router";
+import { useUniversityStore } from "@/university/store/useUniversityStore";
 
 export interface GradeItem {
   id: string;
@@ -9,6 +10,7 @@ export interface GradeItem {
 
 export const GradesWidget = ({ grades }: { grades: GradeItem[] }) => {
   const navigate = useNavigate();
+  const { openDetailEvaluation } = useUniversityStore();
 
   return (
     <div className="bg-(--accent-tertiary) border-4 border-black p-4 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] text-black flex flex-col h-full">
@@ -35,7 +37,10 @@ export const GradesWidget = ({ grades }: { grades: GradeItem[] }) => {
           grades.map((item) => (
             <div 
               key={item.id} 
-              onClick={() => navigate("/university/evaluations")}
+              onClick={(e) => {
+                e.stopPropagation();
+                openDetailEvaluation(item.id);
+              }}
               className="flex justify-between items-center group cursor-pointer hover:bg-black/5 p-1 transition-colors"
             >
               <div className="flex flex-col min-w-0 flex-1 mr-2">

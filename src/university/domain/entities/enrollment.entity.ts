@@ -19,10 +19,13 @@ export class Enrollment {
   public finalGrade?: number | null;
   public createdAt?: Date;
 
+  public regularMinGrade?: number | null;
+  public promotionMinGrade?: number | null;
+  public passingConditions?: string | null;
+
   public subjectName?: string;
   public careerName?: string;
   public careerId?: string;
-  
   public statusLabel?: string;
   public colorTag?: string;
   public schedules: Schedule[] = [];
@@ -37,6 +40,10 @@ export class Enrollment {
     subjectLevel: number,
     finalGrade?: number | null,
     createdAt?: Date,
+
+    regularMinGrade?: number | null,
+    promotionMinGrade?: number | null,
+    passingConditions?: string | null,
 
     subjectName?: string,
     careerName?: string,
@@ -56,6 +63,10 @@ export class Enrollment {
     this.subjectLevel = subjectLevel;
     this.finalGrade = finalGrade;
     this.createdAt = createdAt;
+
+    this.regularMinGrade = regularMinGrade;
+    this.promotionMinGrade = promotionMinGrade;
+    this.passingConditions = passingConditions;
 
     this.subjectName = subjectName;
     this.careerName = careerName;
@@ -80,4 +91,5 @@ export class Enrollment {
     if(this.status === 'PROMOTED' || this.status === 'APPROVED') return true;
     return false;
   }
+
 }

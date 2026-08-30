@@ -15,7 +15,8 @@ import CustomSpinner from "@/components/custom/CustomSpinner";
 import { UniversityFilterPills } from "@/university/components/UniversityFilterPilss";
 import { ProgressWidget } from "@/university/components/widgets/ProgressWidget";
 import { useTasks } from "@/tasks/hooks/useTasks";
-
+import { EvaluationDetailSheet } from "../evaluations/components/EvaluationDetailSheet";
+import { SubjectDetailSheet } from "../subjects/components/SubjectDetailSheet";
 
 export const HomeUniPage = () => {
   const [selectedFilter, setSelectedFilter] = useState("all");
@@ -84,6 +85,9 @@ export const HomeUniPage = () => {
           </div>
         </div>
       </main>
+
+      <EvaluationDetailSheet />
+      <SubjectDetailSheet />
     </div>
   );
 };

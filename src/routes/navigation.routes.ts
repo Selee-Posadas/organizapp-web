@@ -1,7 +1,7 @@
 import { 
   GraduationCap, 
-  Wallet, 
-  Heart, 
+  // Wallet, 
+  // Heart, 
   LayoutDashboard, 
   CheckSquare, 
   Settings, 
@@ -27,27 +27,27 @@ export const navigationRoutes = [
       { title: "Contactos", url: "/university/contacts" },
     ]
   },
-  {
-    title: "Finanzas",
-    icon: Wallet,
-    url: "/finance",
-    subItems: [
-      { title: "Movimientos", url: "/finance/transactions" }, 
-      { title: "Presupuesto", url: "/finance/budget" },
-      { title: "Ahorros (Savings)", url: "/finance/savings" },
-    ]
-  },
-  {
-    title: "Bienestar",
-    icon: Heart,
-    url: "/wellness",
-    subItems: [
-      { title: "Salud (Health)", url: "/wellness/health" }, 
-      { title: "Ciclo Menstrual", url: "/wellness/menstrual" },
-      { title: "Alimentación (Meal)", url: "/wellness/meals" }, 
-      { title: "Lista de Compras", url: "/wellness/shopping-list" },
-    ]
-  },
+  // {
+  //   title: "Finanzas",
+  //   icon: Wallet,
+  //   url: "/finance",
+  //   subItems: [
+  //     { title: "Movimientos", url: "/finance/transactions" }, 
+  //     { title: "Presupuesto", url: "/finance/budget" },
+  //     { title: "Ahorros (Savings)", url: "/finance/savings" },
+  //   ]
+  // },
+  // {
+  //   title: "Bienestar",
+  //   icon: Heart,
+  //   url: "/wellness",
+  //   subItems: [
+  //     { title: "Salud (Health)", url: "/wellness/health" }, 
+  //     { title: "Ciclo Menstrual", url: "/wellness/menstrual" },
+  //     { title: "Alimentación (Meal)", url: "/wellness/meals" }, 
+  //     { title: "Lista de Compras", url: "/wellness/shopping-list" },
+  //   ]
+  // },
   {
     title: "Planificación",
     icon: CheckSquare,
